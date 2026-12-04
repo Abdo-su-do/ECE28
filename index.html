@@ -532,14 +532,25 @@
 
     function renderSmartQueue() {
       const grid = document.getElementById('smartQueueGrid');
+      const now = new Date();
+
       const candidates = items
         .filter(i => selectedSubjectId === 'ALL' || i.subject_id === selectedSubjectId)
-        .filter(i => (progressMap.get(i.id)?.status || 'waiting') !== 'completed')
-        .sort((a, b) => computeUrgencyScore(b) - computeUrgencyScore(a))
-        .slice(0, 4);
+        .filter(i => {
+          const prog = progressMap.get(i.id) || { status: 'waiting', priority: 'medium' };
+          if (prog.status === 'completed') return false;
+
+          const isHighPriority = prog.priority === 'high';
+          const isDueWithin48h = i.deadline
+            ? (new Date(i.deadline) - now) / 36e5 <= 48
+            : false;
+
+          return isHighPriority || isDueWithin48h;
+        })
+        .sort((a, b) => computeUrgencyScore(b) - computeUrgencyScore(a));
 
       if (candidates.length === 0) {
-        grid.innerHTML = `<div class="col-span-2 text-xs text-emerald-400 bg-emerald-950/30 border border-emerald-800/40 rounded-xl p-4">🎉 All caught up! Nothing pending in this view.</div>`;
+        grid.innerHTML = `<div class="col-span-2 text-xs text-emerald-400 bg-emerald-950/30 border border-emerald-800/40 rounded-xl p-4">🎉 No High-Priority items or deadlines within the next 48 hours.</div>`;
         return;
       }
 
