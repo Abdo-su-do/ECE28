@@ -148,6 +148,9 @@
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Subjects & Exam Countdowns</h2>
             <div class="flex items-center gap-2">
+              <button id="hiddenSubjectsToggle" type="button" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1 rounded-lg transition">
+                👁️ Hidden (0)
+              </button>
               <button id="resetSubjectFilterBtn" class="hidden text-xs text-indigo-400 hover:underline mr-2">Show All Subjects</button>
               <button type="button" onclick="scrollSubjects(-260)" title="Scroll Left" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs w-7 h-7 rounded-lg flex items-center justify-center transition">
                 ◀
@@ -157,6 +160,13 @@
               </button>
             </div>
           </div>
+
+          <!-- Collapsible Drawer to Restore Hidden Subjects -->
+          <div id="hiddenSubjectsDrawer" class="hidden mb-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-slate-400 mr-1">Hidden subjects (click to restore):</span>
+            <div id="hiddenSubjectsList" class="flex flex-wrap gap-2"></div>
+          </div>
+
           <div id="subjectStrip" class="flex gap-3 overflow-x-auto pb-2.5 thin-scrollbar scroll-smooth">
             <!-- Populated dynamically -->
           </div>
@@ -344,6 +354,7 @@
     let crowdMap = new Map();    // item_id -> percentage (0-100)
     let selectedSubjectId = 'ALL';
     let activeFilter = 'all';
+    let hiddenSubjects = new Set();
     let isSignUpMode = false;
 
     // =========================================================================
@@ -426,6 +437,10 @@
       const { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).single();
       currentProfile = profile || { student_id: 'Unknown', is_admin: false };
 
+      const localHidden = JSON.parse(localStorage.getItem(`ec28_hidden_${user.id}`) || '[]');
+      const dbHidden = Array.isArray(currentProfile.hidden_subjects) ? currentProfile.hidden_subjects : [];
+      hiddenSubjects = new Set([...localHidden, ...dbHidden]);
+
       document.getElementById('navStudentBadge').textContent = `ID: ${currentProfile.student_id}`;
       if (currentProfile.is_admin) {
         document.getElementById('adminTabBtn').classList.remove('hidden');
@@ -493,16 +508,40 @@
 
     function renderSubjectStrip() {
       const strip = document.getElementById('subjectStrip');
-      const totalDone = items.filter(i => (progressMap.get(i.id)?.status) === 'completed').length;
-      const totalPct = items.length ? Math.round((totalDone / items.length) * 100) : 0;
-      document.getElementById('overallStudyPct').textContent = `${totalDone}/${items.length} Done (${totalPct}%)`;
+      const visibleSubjects = subjects.filter(s => !hiddenSubjects.has(s.id));
+      const hiddenList = subjects.filter(s => hiddenSubjects.has(s.id));
 
-      if (subjects.length === 0) {
-        strip.innerHTML = `<div class="text-xs text-slate-500">No subjects added yet. Reps can add subjects in the Rep Admin tab.</div>`;
+      // Update Hidden Drawer & Toggle Pill
+      const hiddenToggle = document.getElementById('hiddenSubjectsToggle');
+      const hiddenDrawer = document.getElementById('hiddenSubjectsDrawer');
+      if (hiddenList.length > 0) {
+        hiddenToggle.classList.remove('hidden');
+        hiddenToggle.textContent = `👁️ Hidden (${hiddenList.length})`;
+        document.getElementById('hiddenSubjectsList').innerHTML = hiddenList
+          .map(s => `
+            <button type="button" onclick="toggleHideSubject('${s.id}', event)"
+              class="bg-slate-800 hover:bg-indigo-600/30 text-slate-200 hover:text-indigo-200 border border-slate-700 hover:border-indigo-500/50 px-2.5 py-1 rounded-lg transition">
+              + Restore ${s.name}
+            </button>
+          `)
+          .join('');
+      } else {
+        hiddenToggle.classList.add('hidden');
+        hiddenDrawer.classList.add('hidden');
+      }
+
+      // Calculate overall completion using ONLY visible (registered) subjects
+      const visibleItems = items.filter(i => !hiddenSubjects.has(i.subject_id));
+      const totalDone = visibleItems.filter(i => (progressMap.get(i.id)?.status) === 'completed').length;
+      const totalPct = visibleItems.length ? Math.round((totalDone / visibleItems.length) * 100) : 0;
+      document.getElementById('overallStudyPct').textContent = `${totalDone}/${visibleItems.length} Done (${totalPct}%)`;
+
+      if (visibleSubjects.length === 0) {
+        strip.innerHTML = `<div class="text-xs text-slate-500">All subjects are hidden. Click "Hidden (${hiddenList.length})" above to restore them.</div>`;
         return;
       }
 
-      strip.innerHTML = subjects.map(sub => {
+      strip.innerHTML = visibleSubjects.map(sub => {
         const subItems = items.filter(i => i.subject_id === sub.id);
         const done = subItems.filter(i => (progressMap.get(i.id)?.status) === 'completed').length;
         const pct = subItems.length ? Math.round((done / subItems.length) * 100) : 0;
@@ -518,10 +557,16 @@
         }
 
         return `
-          <div onclick="toggleSubjectFilter('${sub.id}')" class="cursor-pointer min-w-[230px] glass border ${isSelected ? 'border-indigo-500 ring-1 ring-indigo-500' : 'border-slate-800 hover:border-slate-700'} rounded-xl p-4 transition shrink-0">
+          <div onclick="toggleSubjectFilter('${sub.id}')" class="cursor-pointer min-w-[240px] glass border ${isSelected ? 'border-indigo-500 ring-1 ring-indigo-500' : 'border-slate-800 hover:border-slate-700'} rounded-xl p-4 transition shrink-0 group">
             <div class="flex items-start justify-between gap-2 mb-2">
               <h3 class="font-semibold text-sm text-white truncate">${sub.name}</h3>
-              <span class="text-[10px] px-2 py-0.5 rounded-md font-medium whitespace-nowrap ${badgeColor}">${countdownText}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] px-2 py-0.5 rounded-md font-medium whitespace-nowrap ${badgeColor}">${countdownText}</span>
+                <button type="button" onclick="toggleHideSubject('${sub.id}', event)" title="Hide this subject (not registered)"
+                  class="text-[11px] text-slate-500 hover:text-rose-400 bg-slate-900/80 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-800/50 px-1.5 py-0.5 rounded transition">
+                  Hide
+                </button>
+              </div>
             </div>
             <div class="flex justify-between text-[11px] text-slate-400 mb-1.5">
               <span>${done} / ${subItems.length} Done</span>
@@ -540,6 +585,7 @@
       const now = new Date();
 
       const candidates = items
+        .filter(i => !hiddenSubjects.has(i.subject_id))
         .filter(i => selectedSubjectId === 'ALL' || i.subject_id === selectedSubjectId)
         .filter(i => {
           const prog = progressMap.get(i.id) || { status: 'waiting', priority: 'medium' };
@@ -565,6 +611,7 @@
     function renderItemsFeed() {
       const feed = document.getElementById('itemsFeed');
       const filtered = items.filter(item => {
+        if (hiddenSubjects.has(item.subject_id)) return false;
         if (selectedSubjectId !== 'ALL' && item.subject_id !== selectedSubjectId) return false;
         const status = progressMap.get(item.id)?.status || 'waiting';
         if (activeFilter === 'all') return true;
@@ -865,6 +912,31 @@
     window.scrollSubjects = function(offset) {
       document.getElementById('subjectStrip').scrollBy({ left: offset, behavior: 'smooth' });
     };
+    window.toggleHideSubject = async function(subId, event) {
+      if (event) event.stopPropagation(); // Prevent triggering subject filter click
+
+      if (hiddenSubjects.has(subId)) {
+        hiddenSubjects.delete(subId);
+      } else {
+        hiddenSubjects.add(subId);
+        if (selectedSubjectId === subId) {
+          selectedSubjectId = 'ALL';
+          document.getElementById('resetSubjectFilterBtn').classList.add('hidden');
+          document.getElementById('feedHeading').textContent = 'All Lectures & Tasks';
+        }
+      }
+
+      const arr = Array.from(hiddenSubjects);
+      localStorage.setItem(`ec28_hidden_${currentUser.id}`, JSON.stringify(arr));
+      renderAllStudyUI();
+
+      // Sync to Supabase profile
+      await sb.from('profiles').update({ hidden_subjects: arr }).eq('id', currentUser.id);
+    };
+
+    document.getElementById('hiddenSubjectsToggle').addEventListener('click', () => {
+      document.getElementById('hiddenSubjectsDrawer').classList.toggle('hidden');
+    });
   </script>
 </body>
 
