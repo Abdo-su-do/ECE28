@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,19 +21,34 @@
     };
   </script>
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    .glass { background: rgba(30, 41, 59, 0.68); backdrop-filter: blur(12px); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .glass {
+      background: rgba(30, 41, 59, 0.68);
+      backdrop-filter: blur(12px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
+
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
 
   <!-- ==================== AUTH SCREEN ==================== -->
   <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4">
     <div class="glass border border-slate-800 rounded-2xl max-w-md w-full p-7 shadow-2xl space-y-6">
       <div class="text-center space-y-2">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 mx-auto flex items-center justify-center font-bold text-xl shadow-lg shadow-indigo-500/30">
+        <div
+          class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 mx-auto flex items-center justify-center font-bold text-xl shadow-lg shadow-indigo-500/30">
           EC
         </div>
         <h1 class="text-xl font-bold text-white">ECE 28 Student Portal</h1>
@@ -42,34 +58,41 @@
       <!-- Auth Tabs -->
       <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
         <button id="tabSignIn" class="py-2 rounded-lg bg-indigo-600 text-white transition">Sign In</button>
-        <button id="tabSignUp" class="py-2 rounded-lg text-slate-400 hover:text-white transition">Create Account</button>
+        <button id="tabSignUp" class="py-2 rounded-lg text-slate-400 hover:text-white transition">Create
+          Account</button>
       </div>
 
       <form id="authForm" class="space-y-4">
         <div id="signUpFields" class="hidden space-y-4">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Student ID (Links your grades automatically)</label>
-            <input type="text" id="authStudentId" placeholder="e.g. 228513" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+            <input type="text" id="authStudentId" placeholder="e.g. 228513"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Nickname / Name (Optional)</label>
-            <input type="text" id="authName" placeholder="e.g. Abdullah" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+            <input type="text" id="authName" placeholder="e.g. Abdullah"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
           </div>
         </div>
 
         <div>
           <label class="block text-xs text-slate-400 mb-1">Email Address</label>
-          <input type="email" id="authEmail" required placeholder="you@example.com" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          <input type="email" id="authEmail" required placeholder="you@example.com"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
         <div>
           <label class="block text-xs text-slate-400 mb-1">Password</label>
-          <input type="password" id="authPassword" required minlength="6" placeholder="Min. 6 characters" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          <input type="password" id="authPassword" required minlength="6" placeholder="Min. 6 characters"
+            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
-        <p id="authError" class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-lg p-2.5"></p>
+        <p id="authError"
+          class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-lg p-2.5"></p>
 
-        <button type="submit" id="authSubmitBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm py-3 rounded-xl shadow-lg shadow-indigo-600/20 transition">
+        <button type="submit" id="authSubmitBtn"
+          class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm py-3 rounded-xl shadow-lg shadow-indigo-600/20 transition">
           Sign In
         </button>
       </form>
@@ -83,13 +106,16 @@
     <header class="border-b border-slate-800 bg-slate-900/90 sticky top-0 z-30 backdrop-blur-md">
       <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-base">
+          <div
+            class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-base">
             EC
           </div>
           <div>
             <div class="flex items-center gap-2">
               <h1 class="font-bold text-base text-white">ECE 28 Hub</h1>
-              <span id="navStudentBadge" class="text-[11px] bg-slate-800 text-indigo-300 border border-slate-700 px-2 py-0.5 rounded-md font-mono">ID: --</span>
+              <span id="navStudentBadge"
+                class="text-[11px] bg-slate-800 text-indigo-300 border border-slate-700 px-2 py-0.5 rounded-md font-mono">ID:
+                --</span>
             </div>
             <p id="navGradeSummary" class="text-[11px] text-slate-400">Loading cohort standing...</p>
           </div>
@@ -97,12 +123,17 @@
 
         <!-- View Switcher -->
         <nav class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-medium">
-          <button data-view="studyView" class="nav-tab px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white transition">📚 Study & Tasks</button>
-          <button data-view="gradesView" class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition">📊 My Grades</button>
-          <button id="adminTabBtn" data-view="adminView" class="nav-tab hidden px-3.5 py-1.5 rounded-lg text-amber-300 hover:bg-slate-800 transition">⚙️ Rep Admin</button>
+          <button data-view="studyView" class="nav-tab px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white transition">📚
+            Study & Tasks</button>
+          <button data-view="gradesView"
+            class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition">📊 My Grades</button>
+          <button id="adminTabBtn" data-view="adminView"
+            class="nav-tab hidden px-3.5 py-1.5 rounded-lg text-amber-300 hover:bg-slate-800 transition">⚙️ Rep
+            Admin</button>
         </nav>
 
-        <button id="signOutBtn" class="text-xs text-slate-400 hover:text-rose-400 border border-slate-800 hover:border-rose-800/60 px-3 py-1.5 rounded-lg transition">
+        <button id="signOutBtn"
+          class="text-xs text-slate-400 hover:text-rose-400 border border-slate-800 hover:border-rose-800/60 px-3 py-1.5 rounded-lg transition">
           Sign Out
         </button>
       </div>
@@ -118,7 +149,8 @@
         <section>
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Subjects & Exam Countdowns</h2>
-            <button id="resetSubjectFilterBtn" class="hidden text-xs text-indigo-400 hover:underline">Show All Subjects</button>
+            <button id="resetSubjectFilterBtn" class="hidden text-xs text-indigo-400 hover:underline">Show All
+              Subjects</button>
           </div>
           <div id="subjectStrip" class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
             <!-- Populated dynamically -->
@@ -132,9 +164,11 @@
               <h2 class="text-base font-bold text-white flex items-center gap-2">
                 ⚡ Smart "What Should I Study Next?" Queue
               </h2>
-              <p class="text-xs text-slate-400">Auto-ranked by active status, approaching deadlines (&lt;48h), and your personal priority tags.</p>
+              <p class="text-xs text-slate-400">Auto-ranked by active status, approaching deadlines (&lt;48h), and your
+                personal priority tags.</p>
             </div>
-            <span id="overallStudyPct" class="text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-3 py-1 rounded-full">
+            <span id="overallStudyPct"
+              class="text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-3 py-1 rounded-full">
               0% Complete
             </span>
           </div>
@@ -151,13 +185,21 @@
 
             <!-- Status & Type Filter Pills -->
             <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <button data-filter="all" class="filter-pill bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-medium">All</button>
-              <button data-filter="in_progress" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">In Progress</button>
-              <button data-filter="waiting" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">On Waiting</button>
-              <button data-filter="completed" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Completed</button>
+              <button data-filter="all"
+                class="filter-pill bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-medium">All</button>
+              <button data-filter="in_progress"
+                class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">In
+                Progress</button>
+              <button data-filter="waiting"
+                class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">On
+                Waiting</button>
+              <button data-filter="completed"
+                class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Completed</button>
               <span class="text-slate-700 mx-1">|</span>
-              <button data-filter="lecture" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Lectures</button>
-              <button data-filter="task" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Tasks</button>
+              <button data-filter="lecture"
+                class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Lectures</button>
+              <button data-filter="task"
+                class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Tasks</button>
             </div>
           </div>
 
@@ -174,7 +216,8 @@
           <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
               <h2 class="text-lg font-bold text-white">My Cohort Grade Report Card</h2>
-              <p class="text-xs text-slate-400">Automatically linked to your Student ID across all published EC28 sheets.</p>
+              <p class="text-xs text-slate-400">Automatically linked to your Student ID across all published EC28
+                sheets.</p>
             </div>
             <div id="gradeOverviewBadges" class="flex gap-3"></div>
           </div>
@@ -205,19 +248,23 @@
             <form id="addSubjectForm" class="space-y-3 text-xs">
               <div>
                 <label class="block text-slate-400 mb-1">Subject Name</label>
-                <input type="text" id="newSubName" required placeholder="e.g. Digital Signal Processing" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                <input type="text" id="newSubName" required placeholder="e.g. Digital Signal Processing"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-slate-400 mb-1">Course Code</label>
-                  <input type="text" id="newSubCode" placeholder="e.g. EE412" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                  <input type="text" id="newSubCode" placeholder="e.g. EE412"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
                 </div>
                 <div>
                   <label class="block text-slate-400 mb-1">Final Exam Date</label>
-                  <input type="date" id="newSubDate" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                  <input type="date" id="newSubDate"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
                 </div>
               </div>
-              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl transition">
+              <button type="submit"
+                class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl transition">
                 + Add Subject
               </button>
             </form>
@@ -230,11 +277,13 @@
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-slate-400 mb-1">Subject</label>
-                  <select id="newItemSubject" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></select>
+                  <select id="newItemSubject" required
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></select>
                 </div>
                 <div>
                   <label class="block text-slate-400 mb-1">Type</label>
-                  <select id="newItemType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
+                  <select id="newItemType"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
                     <option value="lecture">Lecture</option>
                     <option value="task">Task / Assignment</option>
                   </select>
@@ -242,19 +291,23 @@
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Title</label>
-                <input type="text" id="newItemTitle" required placeholder="e.g. Lecture 7: Polyphase Filter Banks" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                <input type="text" id="newItemTitle" required placeholder="e.g. Lecture 7: Polyphase Filter Banks"
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-slate-400 mb-1">Deadline (Optional)</label>
-                  <input type="datetime-local" id="newItemDeadline" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                  <input type="datetime-local" id="newItemDeadline"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
                 </div>
                 <div>
                   <label class="block text-slate-400 mb-1">Drive / PDF Link (Optional)</label>
-                  <input type="url" id="newItemUrl" placeholder="https://drive.google.com/..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                  <input type="url" id="newItemUrl" placeholder="https://drive.google.com/..."
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
                 </div>
               </div>
-              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl transition">
+              <button type="submit"
+                class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl transition">
                 🚀 Publish to All Students
               </button>
             </form>
@@ -569,7 +622,7 @@
     // =========================================================================
     // 5. INTERACTIVE STATUS & PRIORITY UPDATES (SYNCED TO SUPABASE)
     // =========================================================================
-    window.cycleStatus = async function(itemId) {
+    window.cycleStatus = async function (itemId) {
       const order = ['waiting', 'in_progress', 'completed'];
       const curr = progressMap.get(itemId) || { status: 'waiting', priority: 'medium' };
       const nextStatus = order[(order.indexOf(curr.status) + 1) % order.length];
@@ -595,7 +648,7 @@
       }
     };
 
-    window.cyclePriority = async function(itemId) {
+    window.cyclePriority = async function (itemId) {
       const order = ['low', 'medium', 'high'];
       const curr = progressMap.get(itemId) || { status: 'waiting', priority: 'medium' };
       const nextPrio = order[(order.indexOf(curr.priority) + 1) % order.length];
@@ -612,7 +665,7 @@
       });
     };
 
-    window.toggleSubjectFilter = function(subId) {
+    window.toggleSubjectFilter = function (subId) {
       selectedSubjectId = selectedSubjectId === subId ? 'ALL' : subId;
       document.getElementById('resetSubjectFilterBtn').classList.toggle('hidden', selectedSubjectId === 'ALL');
       const sub = subjects.find(s => s.id === selectedSubjectId);
@@ -683,23 +736,56 @@
     });
 
     // =========================================================================
-    // 7. LINKED COHORT GRADES LOADER (Reads /subjects/*.xlsx automatically)
+    // 7. LINKED COHORT GRADES LOADER (Configured for Abdo-su-do/ECE28)
     // =========================================================================
     async function loadLinkedGrades(studentId) {
       const tbody = document.getElementById('linkedGradesBody');
       const summaryEl = document.getElementById('navGradeSummary');
+      const badgesEl = document.getElementById('gradeOverviewBadges');
+
+      // Link button to your full histogram & bell-curve portal
+      badgesEl.innerHTML = `
+    <a href="./indexGradesOnly.html?id=${encodeURIComponent(studentId)}" target="_blank"
+       class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+      📈 Open Full Bell Curves & Flex Card ↗
+    </a>
+  `;
+
+      const USER = 'Abdo-su-do';
+      const REPO = 'ECE28';
+      const FOLDER = 'subjects';
+
       try {
-        const res = await fetch('./subjects.json', { cache: 'no-store' });
-        if (!res.ok) {
-          summaryEl.textContent = 'Grades manifest not linked yet';
+        let fileEntries = [];
+
+        // 1. Try subjects.json if present
+        const manifestRes = await fetch('./subjects.json', { cache: 'no-store' });
+        if (manifestRes.ok) {
+          const files = await manifestRes.json();
+          fileEntries = files.map(f => ({ name: f, url: `./${FOLDER}/${f}` }));
+        }
+
+        // 2. Fallback to GitHub Contents API (reads Acoustics_15.xlsx, DSP_28.xlsx, etc.)
+        if (fileEntries.length === 0) {
+          const apiRes = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${FOLDER}`);
+          if (apiRes.ok) {
+            const data = await apiRes.json();
+            fileEntries = data
+              .filter(item => /\.(xlsx|xls|csv)$/i.test(item.name))
+              .map(item => ({ name: item.name, url: item.download_url }));
+          }
+        }
+
+        if (fileEntries.length === 0) {
+          summaryEl.textContent = 'No grade sheets found in /subjects/';
           return;
         }
-        const files = await res.json();
+
         let earnedTotal = 0, maxTotal = 0;
         const rowsHtml = [];
 
-        for (const file of files) {
-          const fRes = await fetch(`./${CONFIG.gradesFolder}/${file}`);
+        for (const entry of fileEntries) {
+          const fRes = await fetch(entry.url);
           if (!fRes.ok) continue;
           const wb = XLSX.read(await fRes.arrayBuffer(), { type: 'array' });
           const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
@@ -716,9 +802,9 @@
           const me = parsed.find(r => r.id.toLowerCase() === studentId.toLowerCase());
           if (!me) continue;
 
-          const maxMatch = file.match(/[_-](\d+)\./);
+          const maxMatch = entry.name.match(/[_-](\d+)\./);
           const highest = Math.max(...parsed.map(p => p.score));
-          const maxScore = maxMatch ? parseFloat(maxMatch[1]) : ([10, 20, 25, 30, 50, 100].find(s => s >= highest) || 100);
+          const maxScore = maxMatch ? parseFloat(maxMatch[1]) : ([10, 15, 20, 25, 28, 30, 50, 100].find(s => s >= highest) || 100);
           const avg = parsed.reduce((a, b) => a + b.score, 0) / parsed.length;
           const rank = parsed.filter(p => p.score > me.score).length + 1;
           const topPct = ((rank / parsed.length) * 100).toFixed(1);
@@ -727,16 +813,16 @@
           earnedTotal += me.score;
           maxTotal += maxScore;
 
-          const cleanTitle = file.replace(/\.(xlsx|xls|csv)$/i, '').replace(/[_-]\d+$/, '').replace(/[_-]+/g, ' ');
+          const cleanTitle = entry.name.replace(/\.(xlsx|xls|csv)$/i, '').replace(/[_-]\d+$/, '').replace(/[_-]+/g, ' ');
           rowsHtml.push(`
-            <tr>
-              <td class="py-3 px-4 font-semibold text-white">${cleanTitle}</td>
-              <td class="py-3 px-4 text-slate-200 font-bold">${me.score} / ${maxScore}</td>
-              <td class="py-3 px-4 text-slate-400">${avg.toFixed(2)}</td>
-              <td class="py-3 px-4 font-semibold ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${diff.toFixed(2)}</td>
-              <td class="py-3 px-4"><span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md font-semibold">Top ${topPct}%</span></td>
-            </tr>
-          `);
+        <tr class="hover:bg-slate-800/40 transition">
+          <td class="py-3 px-4 font-semibold text-white">${cleanTitle}</td>
+          <td class="py-3 px-4 text-slate-200 font-bold">${me.score} / ${maxScore}</td>
+          <td class="py-3 px-4 text-slate-400">${avg.toFixed(2)}</td>
+          <td class="py-3 px-4 font-semibold ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${diff.toFixed(2)}</td>
+          <td class="py-3 px-4"><span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md font-semibold">Top ${topPct}%</span> <span class="text-slate-500 ml-1">(#${rank})</span></td>
+        </tr>
+      `);
         }
 
         if (rowsHtml.length > 0 && maxTotal > 0) {
@@ -753,4 +839,5 @@
     }
   </script>
 </body>
+
 </html>
