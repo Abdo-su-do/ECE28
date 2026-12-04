@@ -10,6 +10,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- SheetJS for Linked Cohort Grades -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Confetti Animation -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -30,14 +32,10 @@
       backdrop-filter: blur(12px);
     }
 
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .thin-scrollbar::-webkit-scrollbar { height: 6px; }
+    .thin-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 999px; }
+    .thin-scrollbar::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.45); border-radius: 999px; }
+    .thin-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.75); }
   </style>
 </head>
 
@@ -149,10 +147,17 @@
         <section>
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Subjects & Exam Countdowns</h2>
-            <button id="resetSubjectFilterBtn" class="hidden text-xs text-indigo-400 hover:underline">Show All
-              Subjects</button>
+            <div class="flex items-center gap-2">
+              <button id="resetSubjectFilterBtn" class="hidden text-xs text-indigo-400 hover:underline mr-2">Show All Subjects</button>
+              <button type="button" onclick="scrollSubjects(-260)" title="Scroll Left" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs w-7 h-7 rounded-lg flex items-center justify-center transition">
+                ◀
+              </button>
+              <button type="button" onclick="scrollSubjects(260)" title="Scroll Right" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs w-7 h-7 rounded-lg flex items-center justify-center transition">
+                ▶
+              </button>
+            </div>
           </div>
-          <div id="subjectStrip" class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+          <div id="subjectStrip" class="flex gap-3 overflow-x-auto pb-2.5 thin-scrollbar scroll-smooth">
             <!-- Populated dynamically -->
           </div>
         </section>
@@ -641,6 +646,15 @@
       progressMap.set(itemId, { ...curr, status: nextStatus });
       renderAllStudyUI();
 
+      // Fire confetti when a lecture or task is marked completed
+      if (nextStatus === 'completed' && typeof confetti === 'function') {
+        confetti({
+          particleCount: 55,
+          spread: 65,
+          origin: { y: 0.72 }
+        });
+      }
+
       await sb.from('user_progress').upsert({
         user_id: currentUser.id,
         item_id: itemId,
@@ -848,6 +862,9 @@
         summaryEl.textContent = 'Grades offline';
       }
     }
+    window.scrollSubjects = function(offset) {
+      document.getElementById('subjectStrip').scrollBy({ left: offset, behavior: 'smooth' });
+    };
   </script>
 </body>
 
