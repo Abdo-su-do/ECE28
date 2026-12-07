@@ -635,7 +635,7 @@
             <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
               <span class="text-slate-500">Click card to filter</span>
               <a href="${vaultLink}" target="_blank" onclick="event.stopPropagation()" class="text-indigo-400 hover:text-indigo-300 font-medium">
-                📘 Capsules & Labs ↗
+                📘 Notion Page ↗
               </a>
             </div>
           </div>
@@ -753,7 +753,8 @@
       grid.innerHTML = visibleSubjects.map(sub => {
         const subItems = items.filter(i => i.subject_id === sub.id);
         const done = subItems.filter(i => (progressMap.get(i.id)?.status) === 'completed').length;
-        const firstDriveLink = subItems.find(i => i.resource_url)?.resource_url;
+        // Uses your dedicated subject Drive URL (falls back to first lecture link if empty)
+        const driveTarget = sub.drive_url || subItems.find(i => i.resource_url)?.resource_url;
         const notionTarget = sub.notion_url || CONFIG.notionHubUrl;
 
         return `
@@ -771,8 +772,8 @@
               <a href="${notionTarget}" target="_blank" class="flex-1 text-center bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 font-semibold py-2 rounded-xl transition">
                 📘 Open Notion Vault ↗
               </a>
-              ${firstDriveLink ? `
-                <a href="${firstDriveLink}" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl transition" title="Open Google Drive Slides">
+              ${driveTarget ? `
+                <a href="${driveTarget}" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl transition" title="Open Subject Drive Folder">
                   📂 Drive
                 </a>
               ` : ''}
@@ -781,7 +782,6 @@
         `;
       }).join('');
     }
-
     // =========================================================================
     // 6. STATUS & PRIORITY SYNC + CONFETTI
     // =========================================================================
