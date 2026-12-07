@@ -1,14 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ECE 28 | Student Command Center</title>
+  <title>ECE 28 | Super Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Supabase JS v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- SheetJS for Linked Cohort Grades -->
+  <!-- SheetJS for Cohort Grades -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <!-- Confetti Animation -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -23,135 +22,118 @@
     };
   </script>
   <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-
-    .glass {
-      background: rgba(30, 41, 59, 0.68);
-      backdrop-filter: blur(12px);
-    }
-
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(30, 41, 59, 0.68); backdrop-filter: blur(12px); }
     .thin-scrollbar::-webkit-scrollbar { height: 6px; }
     .thin-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 999px; }
     .thin-scrollbar::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.45); border-radius: 999px; }
     .thin-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.75); }
   </style>
 </head>
-
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
 
   <!-- ==================== AUTH SCREEN ==================== -->
   <div id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4">
     <div class="glass border border-slate-800 rounded-2xl max-w-md w-full p-7 shadow-2xl space-y-6">
       <div class="text-center space-y-2">
-        <div
-          class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 mx-auto flex items-center justify-center font-bold text-xl shadow-lg shadow-indigo-500/30">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 mx-auto flex items-center justify-center font-bold text-xl shadow-lg shadow-indigo-500/30">
           EC
         </div>
-        <h1 class="text-xl font-bold text-white">ECE 28 Student Portal</h1>
-        <p class="text-xs text-slate-400">Sync your lectures, deadlines, study priority & grades across all devices.</p>
+        <h1 class="text-xl font-bold text-white">ECE 28 Super Portal</h1>
+        <p class="text-xs text-slate-400">One home for your lectures, deadlines, grades, labs & Exam Capsules.</p>
       </div>
 
-      <!-- Auth Tabs -->
       <div class="grid grid-cols-2 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-semibold">
         <button id="tabSignIn" class="py-2 rounded-lg bg-indigo-600 text-white transition">Sign In</button>
-        <button id="tabSignUp" class="py-2 rounded-lg text-slate-400 hover:text-white transition">Create
-          Account</button>
+        <button id="tabSignUp" class="py-2 rounded-lg text-slate-400 hover:text-white transition">Create Account</button>
       </div>
 
       <form id="authForm" class="space-y-4">
         <div id="signUpFields" class="hidden space-y-4">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Student ID (Links your grades automatically)</label>
-            <input type="text" id="authStudentId" placeholder="e.g. 228513"
-              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+            <label class="block text-xs text-slate-400 mb-1">Student ID (Links your cohort grades automatically)</label>
+            <input type="text" id="authStudentId" placeholder="e.g. 228513" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Nickname / Name (Optional)</label>
-            <input type="text" id="authName" placeholder="e.g. Abdullah"
-              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+            <input type="text" id="authName" placeholder="e.g. Abdullah" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
           </div>
         </div>
 
         <div>
           <label class="block text-xs text-slate-400 mb-1">Email Address</label>
-          <input type="email" id="authEmail" required placeholder="you@example.com"
-            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          <input type="email" id="authEmail" required placeholder="you@example.com" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
         <div>
           <label class="block text-xs text-slate-400 mb-1">Password</label>
-          <input type="password" id="authPassword" required minlength="6" placeholder="Min. 6 characters"
-            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
+          <input type="password" id="authPassword" required minlength="6" placeholder="Min. 6 characters" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
-        <p id="authError"
-          class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-lg p-2.5"></p>
+        <p id="authError" class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-800/60 rounded-lg p-2.5"></p>
 
-        <button type="submit" id="authSubmitBtn"
-          class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm py-3 rounded-xl shadow-lg shadow-indigo-600/20 transition">
+        <button type="submit" id="authSubmitBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm py-3 rounded-xl shadow-lg shadow-indigo-600/20 transition">
           Sign In
         </button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MAIN DASHBOARD ==================== -->
+  <!-- ==================== MAIN SUPER PORTAL SHELL ==================== -->
   <div id="appShell" class="hidden flex-1 flex flex-col">
 
-    <!-- Top Navigation Bar -->
+    <!-- Persistent Top Command Bar -->
     <header class="border-b border-slate-800 bg-slate-900/90 sticky top-0 z-30 backdrop-blur-md">
       <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Live Grade Summary -->
         <div class="flex items-center gap-3">
-          <div
-            class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-base">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-bold text-base shadow-md shadow-indigo-500/20">
             EC
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="font-bold text-base text-white">ECE 28 Hub</h1>
-              <span id="navStudentBadge"
-                class="text-[11px] bg-slate-800 text-indigo-300 border border-slate-700 px-2 py-0.5 rounded-md font-mono">ID:
-                --</span>
+              <h1 class="font-bold text-base text-white">ECE 28 Super Hub</h1>
+              <span id="navStudentBadge" class="text-[11px] bg-slate-800 text-indigo-300 border border-slate-700 px-2 py-0.5 rounded-md font-mono">ID: --</span>
             </div>
-            <p id="navGradeSummary" class="text-[11px] text-slate-400">Loading cohort standing...</p>
+            <p id="navGradeSummary" class="text-[11px] text-slate-400">Syncing cohort grades...</p>
           </div>
         </div>
 
-        <!-- View Switcher -->
-        <nav class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-medium">
-          <button data-view="studyView" class="nav-tab px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white transition">📚
-            Study & Tasks</button>
-          <button data-view="gradesView"
-            class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-400 hover:text-white transition">📊 My Grades</button>
-          <button id="adminTabBtn" data-view="adminView"
-            class="nav-tab hidden px-3.5 py-1.5 rounded-lg text-amber-300 hover:bg-slate-800 transition">⚙️ Rep
-            Admin</button>
+        <!-- Unified 4-Tab Navigation -->
+        <nav class="flex flex-wrap items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-medium">
+          <button data-view="studyView" class="nav-tab px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition">⚡ Command Center</button>
+          <button data-view="gradesView" class="nav-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">📊 Grades & Curves</button>
+          <button data-view="notionView" class="nav-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">📘 Notion & Capsules</button>
+          <button id="adminTabBtn" data-view="adminView" class="nav-tab hidden px-3 py-1.5 rounded-lg text-amber-300 hover:bg-slate-800 transition">⚙️ Rep Admin</button>
         </nav>
 
-        <button id="signOutBtn"
-          class="text-xs text-slate-400 hover:text-rose-400 border border-slate-800 hover:border-rose-800/60 px-3 py-1.5 rounded-lg transition">
-          Sign Out
-        </button>
+        <!-- Right Quick Actions -->
+        <div class="flex items-center gap-2">
+          <a id="topNotionQuickLink" href="#" target="_blank" class="hidden sm:inline-flex items-center gap-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition">
+            Notion Hub ↗
+          </a>
+          <button id="signOutBtn" class="text-xs text-slate-400 hover:text-rose-400 border border-slate-800 hover:border-rose-800/60 px-3 py-1.5 rounded-lg transition">
+            Sign Out
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- Main Container -->
+    <!-- Main Content Area -->
     <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full space-y-7">
 
-      <!-- ==================== VIEW 1: STUDY & TASKS HUB ==================== -->
+      <!-- ==================== TAB 1: COMMAND CENTER (STUDY & TASKS) ==================== -->
       <div id="studyView" class="space-y-7">
 
         <!-- ZONE 1: Subject & Exam Countdown Strip -->
         <section>
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Subjects & Exam Countdowns</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Your Registered Subjects & Exam Countdowns</h2>
             <div class="flex items-center gap-2">
               <button id="hiddenSubjectsToggle" type="button" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-2.5 py-1 rounded-lg transition">
                 👁️ Hidden (0)
               </button>
-              <button id="resetSubjectFilterBtn" class="hidden text-xs text-indigo-400 hover:underline mr-2">Show All Subjects</button>
+              <button id="resetSubjectFilterBtn" class="hidden text-xs text-indigo-400 hover:underline mr-1">Show All Subjects</button>
               <button type="button" onclick="scrollSubjects(-260)" title="Scroll Left" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs w-7 h-7 rounded-lg flex items-center justify-center transition">
                 ◀
               </button>
@@ -161,36 +143,30 @@
             </div>
           </div>
 
-          <!-- Collapsible Drawer to Restore Hidden Subjects -->
+          <!-- Drawer for Restoring Hidden Subjects -->
           <div id="hiddenSubjectsDrawer" class="hidden mb-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center gap-2 text-xs">
             <span class="text-slate-400 mr-1">Hidden subjects (click to restore):</span>
             <div id="hiddenSubjectsList" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <div id="subjectStrip" class="flex gap-3 overflow-x-auto pb-2.5 thin-scrollbar scroll-smooth">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="subjectStrip" class="flex gap-3 overflow-x-auto pb-2.5 thin-scrollbar scroll-smooth"></div>
         </section>
 
-        <!-- ZONE 2: Smart "What Should I Study Next?" Auto-Sorter -->
-        <section class="glass border border-indigo-500/30 rounded-2xl p-5 shadow-xl relative overflow-hidden">
+        <!-- ZONE 2: Auto-Expanding Smart "What Should I Study Next?" Queue -->
+        <section class="glass border border-indigo-500/30 rounded-2xl p-5 shadow-xl">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h2 class="text-base font-bold text-white flex items-center gap-2">
                 ⚡ Smart "What Should I Study Next?" Queue
               </h2>
-              <p class="text-xs text-slate-400">Auto-ranked by active status, approaching deadlines (&lt;48h), and your
-                personal priority tags.</p>
+              <p class="text-xs text-slate-400">Shows all uncompleted High-Priority items and deadlines within 48 hours.</p>
             </div>
-            <span id="overallStudyPct"
-              class="text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-3 py-1 rounded-full">
-              0% Complete
+            <span id="overallStudyPct" class="text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-3 py-1 rounded-full">
+              0/0 Done (0%)
             </span>
           </div>
 
-          <div id="smartQueueGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <!-- Top 4 priority items rendered here -->
-          </div>
+          <div id="smartQueueGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </section>
 
         <!-- ZONE 3: Complete Lecture & Task Feed -->
@@ -198,43 +174,31 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 id="feedHeading" class="text-base font-semibold text-white">All Lectures & Tasks</h2>
 
-            <!-- Status & Type Filter Pills -->
             <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <button data-filter="all"
-                class="filter-pill bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-medium">All</button>
-              <button data-filter="in_progress"
-                class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">In
-                Progress</button>
-              <button data-filter="waiting"
-                class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">On
-                Waiting</button>
-              <button data-filter="completed"
-                class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Completed</button>
+              <button data-filter="all" class="filter-pill bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-medium">All</button>
+              <button data-filter="in_progress" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">In Progress</button>
+              <button data-filter="waiting" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">On Waiting</button>
+              <button data-filter="completed" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Completed</button>
               <span class="text-slate-700 mx-1">|</span>
-              <button data-filter="lecture"
-                class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Lectures</button>
-              <button data-filter="task"
-                class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Tasks</button>
+              <button data-filter="lecture" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Lectures</button>
+              <button data-filter="task" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 px-3 py-1.5 rounded-lg">Tasks</button>
             </div>
           </div>
 
-          <div id="itemsFeed" class="space-y-2.5">
-            <!-- Full filtered list -->
-          </div>
+          <div id="itemsFeed" class="space-y-2.5"></div>
         </section>
 
       </div>
 
-      <!-- ==================== VIEW 2: LINKED MY GRADES ==================== -->
+      <!-- ==================== TAB 2: GRADES & BELL CURVES ==================== -->
       <div id="gradesView" class="hidden space-y-6">
-        <div class="glass border border-slate-800 rounded-2xl p-6">
-          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div class="glass border border-slate-800 rounded-2xl p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h2 class="text-lg font-bold text-white">My Cohort Grade Report Card</h2>
-              <p class="text-xs text-slate-400">Automatically linked to your Student ID across all published EC28
-                sheets.</p>
+              <p class="text-xs text-slate-400">Automatically matched to your Student ID across all published EC28 sheets.</p>
             </div>
-            <div id="gradeOverviewBadges" class="flex gap-3"></div>
+            <div id="gradeOverviewBadges" class="flex flex-wrap gap-2"></div>
           </div>
 
           <div class="overflow-x-auto rounded-xl border border-slate-800">
@@ -252,53 +216,83 @@
             </table>
           </div>
         </div>
+
+        <!-- Embedded Interactive Bell Curve & Final Target Calculator -->
+        <div class="glass border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+          <div class="px-5 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/80">
+            <span class="text-xs font-semibold text-slate-300">Interactive Bell Curves, Final Exam Planner & Shareable Flex Card</span>
+            <a id="openStandaloneGradesLink" href="./indexGradesOnly.html" target="_blank" class="text-xs text-indigo-400 hover:underline">Open Fullscreen ↗</a>
+          </div>
+          <iframe id="gradesIframe" src="./indexGradesOnly.html" class="w-full h-[780px] border-0 bg-slate-950"></iframe>
+        </div>
       </div>
 
-      <!-- ==================== VIEW 3: REP ADMIN PANEL ==================== -->
+      <!-- ==================== TAB 3: NOTION VAULT & EXAM CAPSULES ==================== -->
+      <div id="notionView" class="hidden space-y-6">
+        <!-- Hero Banner to Main EC28 Notion Hub -->
+        <div class="glass border border-indigo-500/30 rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 bg-indigo-500/20 px-2.5 py-0.5 rounded-full">Central Knowledge Base</span>
+            <h2 class="text-xl font-bold text-white">ECE 28 Notion Hub, Labs & Exam Capsules</h2>
+            <p class="text-xs text-slate-400 max-w-2xl">
+              Access high-yield Exam Capsules, lab manuals, TA office hours, and structured course notes maintained by the EC28 representatives.
+            </p>
+          </div>
+          <a id="mainNotionHeroBtn" href="#" target="_blank" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-5 py-3 rounded-xl shadow-lg shadow-indigo-600/25 whitespace-nowrap text-center transition">
+            🚀 Launch Full Notion Hub ↗
+          </a>
+        </div>
+
+        <!-- Per-Subject Quick Vault Cards -->
+        <div>
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Subject Content, Labs & Capsules</h3>
+          <div id="notionSubjectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 4: REP ADMIN PANEL ==================== -->
       <div id="adminView" class="hidden space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Add Subject -->
+          <!-- 1. Add Subject -->
           <div class="glass border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h2 class="text-base font-bold text-white">1. Add Subject & Final Exam Date</h2>
+            <h2 class="text-base font-bold text-white">1. Add Subject & Exam Date</h2>
             <form id="addSubjectForm" class="space-y-3 text-xs">
               <div>
                 <label class="block text-slate-400 mb-1">Subject Name</label>
-                <input type="text" id="newSubName" required placeholder="e.g. Digital Signal Processing"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                <input type="text" id="newSubName" required placeholder="e.g. Digital Signal Processing" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-slate-400 mb-1">Course Code</label>
-                  <input type="text" id="newSubCode" placeholder="e.g. EE412"
-                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                  <input type="text" id="newSubCode" placeholder="e.g. EE412" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
                 </div>
                 <div>
                   <label class="block text-slate-400 mb-1">Final Exam Date</label>
-                  <input type="date" id="newSubDate"
-                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                  <input type="date" id="newSubDate" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
                 </div>
               </div>
-              <button type="submit"
-                class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl transition">
+              <div>
+                <label class="block text-slate-400 mb-1">Notion Subject Page / Capsule Link (Optional)</label>
+                <input type="url" id="newSubNotionUrl" placeholder="https://notion.so/..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+              </div>
+              <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl transition">
                 + Add Subject
               </button>
             </form>
           </div>
 
-          <!-- Publish Lecture or Task -->
+          <!-- 2. Publish Single Lecture or Task -->
           <div class="glass border border-slate-800 rounded-2xl p-6 space-y-4">
-            <h2 class="text-base font-bold text-white">2. Publish Lecture or Task to EC28</h2>
+            <h2 class="text-base font-bold text-white">2. Publish Single Lecture or Task</h2>
             <form id="addItemForm" class="space-y-3 text-xs">
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-slate-400 mb-1">Subject</label>
-                  <select id="newItemSubject" required
-                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></select>
+                  <select id="newItemSubject" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></select>
                 </div>
                 <div>
                   <label class="block text-slate-400 mb-1">Type</label>
-                  <select id="newItemType"
-                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
+                  <select id="newItemType" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
                     <option value="lecture">Lecture</option>
                     <option value="task">Task / Assignment</option>
                   </select>
@@ -306,24 +300,46 @@
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">Title</label>
-                <input type="text" id="newItemTitle" required placeholder="e.g. Lecture 7: Polyphase Filter Banks"
-                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                <input type="text" id="newItemTitle" required placeholder="e.g. Sheet 4: Polyphase Decomposition" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-slate-400 mb-1">Deadline (Optional)</label>
-                  <input type="datetime-local" id="newItemDeadline"
-                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                  <input type="datetime-local" id="newItemDeadline" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
                 </div>
                 <div>
                   <label class="block text-slate-400 mb-1">Drive / PDF Link (Optional)</label>
-                  <input type="url" id="newItemUrl" placeholder="https://drive.google.com/..."
-                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                  <input type="url" id="newItemUrl" placeholder="https://drive.google.com/..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
                 </div>
               </div>
-              <button type="submit"
-                class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl transition">
+              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl transition">
                 🚀 Publish to All Students
+              </button>
+            </form>
+          </div>
+
+          <!-- 3. Bulk Publish 12 Lectures -->
+          <div class="glass border border-slate-800 rounded-2xl p-6 space-y-4 md:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">3. Bulk Publish Lectures (12 at Once)</h2>
+                <p class="text-xs text-slate-400">Auto-generate Lecture 1–12, or paste one lecture per line formatted as <code>Title | Drive_Link</code>.</p>
+              </div>
+              <button type="button" id="fillTwelveBtn" class="bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 text-xs px-3 py-1.5 rounded-lg transition">
+                ✨ Fill Lecture 1–12 Template
+              </button>
+            </div>
+            <form id="bulkAddForm" class="space-y-3 text-xs">
+              <div>
+                <label class="block text-slate-400 mb-1">Target Subject</label>
+                <select id="bulkSubjectSelect" required class="w-full sm:w-72 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></select>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Lectures List (One per line)</label>
+                <textarea id="bulkLinesInput" rows="5" required placeholder="Lecture 1: Introduction | https://drive.google.com/...&#10;Lecture 2: Sampling Theorem | https://drive.google.com/..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white font-mono"></textarea>
+              </div>
+              <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-2.5 rounded-xl transition">
+                🚀 Bulk Publish All Lines
               </button>
             </form>
           </div>
@@ -335,27 +351,34 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURATION — Paste your Supabase Project URL and Anon Key here
+    // 1. CONFIGURATION — Paste your Supabase URL & Anon Key below
     // =========================================================================
     const CONFIG = {
       supabaseUrl: 'https://ypdlzqtbqpymvxkykbzr.supabase.co',
       supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwZGx6cXRicXB5bXZ4a3lrYnpyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzODk1NzIsImV4cCI6MjExMTk2NTU3Mn0.gDQ8WWdcKHVCBw1BV4GW33cLgkloc8faRxwACOtROX4',
-      gradesFolder: 'subjects'
+      githubUser: 'Abdo-su-do',
+      githubRepo: 'ECE28',
+      gradesFolder: 'subjects',
+      notionHubUrl: 'https://app.notion.com/p/ECE-28-3e1891d74fc08039a35fd9a07e20846a?source=copy_link'
     };
 
     const sb = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
 
-    // Global App State
+    // Global State
     let currentUser = null;
     let currentProfile = null;
     let subjects = [];
     let items = [];
-    let progressMap = new Map(); // item_id -> { status, priority }
-    let crowdMap = new Map();    // item_id -> percentage (0-100)
+    let progressMap = new Map();
+    let crowdMap = new Map();
+    let hiddenSubjects = new Set();
     let selectedSubjectId = 'ALL';
     let activeFilter = 'all';
-    let hiddenSubjects = new Set();
     let isSignUpMode = false;
+
+    // Wire Notion Hub links
+    document.getElementById('topNotionQuickLink').href = CONFIG.notionHubUrl;
+    document.getElementById('mainNotionHeroBtn').href = CONFIG.notionHubUrl;
 
     // =========================================================================
     // 2. AUTHENTICATION FLOW
@@ -416,7 +439,6 @@
       location.reload();
     });
 
-    // Check active session on page load
     (async function init() {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user) {
@@ -427,7 +449,7 @@
     })();
 
     // =========================================================================
-    // 3. LOAD USER DATA, STUDY ITEMS, CROWD STATS & LINKED GRADES
+    // 3. BOOT DASHBOARD & LOAD DATA
     // =========================================================================
     async function bootDashboard(user) {
       currentUser = user;
@@ -446,8 +468,14 @@
         document.getElementById('adminTabBtn').classList.remove('hidden');
       }
 
+      // Pass student ID directly into the embedded bell-curve iframe
+      const encodedId = encodeURIComponent(currentProfile.student_id);
+      document.getElementById('gradesIframe').src = `./indexGradesOnly.html?id=${encodedId}`;
+      document.getElementById('openStandaloneGradesLink').href = `./indexGradesOnly.html?id=${encodedId}`;
+
       await Promise.all([fetchStudyData(), loadLinkedGrades(currentProfile.student_id)]);
       renderAllStudyUI();
+      renderNotionVault();
     }
 
     async function fetchStudyData() {
@@ -472,14 +500,44 @@
         crowdMap.set(c.item_id, pct);
       });
 
-      // Populate admin dropdown
-      const subSelect = document.getElementById('newItemSubject');
-      subSelect.innerHTML = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      const subOptions = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('newItemSubject').innerHTML = subOptions;
+      document.getElementById('bulkSubjectSelect').innerHTML = subOptions;
     }
 
     // =========================================================================
-    // 4. SMART AUTO-SORTER & UI RENDERING
+    // 4. COMMAND CENTER RENDERING (SUBJECTS, SMART QUEUE & FEED)
     // =========================================================================
+    window.scrollSubjects = function(offset) {
+      document.getElementById('subjectStrip').scrollBy({ left: offset, behavior: 'smooth' });
+    };
+
+    window.toggleHideSubject = async function(subId, event) {
+      if (event) event.stopPropagation();
+
+      if (hiddenSubjects.has(subId)) {
+        hiddenSubjects.delete(subId);
+      } else {
+        hiddenSubjects.add(subId);
+        if (selectedSubjectId === subId) {
+          selectedSubjectId = 'ALL';
+          document.getElementById('resetSubjectFilterBtn').classList.add('hidden');
+          document.getElementById('feedHeading').textContent = 'All Lectures & Tasks';
+        }
+      }
+
+      const arr = Array.from(hiddenSubjects);
+      localStorage.setItem(`ec28_hidden_${currentUser.id}`, JSON.stringify(arr));
+      renderAllStudyUI();
+      renderNotionVault();
+
+      await sb.from('profiles').update({ hidden_subjects: arr }).eq('id', currentUser.id);
+    };
+
+    document.getElementById('hiddenSubjectsToggle').addEventListener('click', () => {
+      document.getElementById('hiddenSubjectsDrawer').classList.toggle('hidden');
+    });
+
     function computeUrgencyScore(item) {
       const prog = progressMap.get(item.id) || { status: 'waiting', priority: 'medium' };
       if (prog.status === 'completed') return -9999;
@@ -489,9 +547,9 @@
 
       if (item.deadline) {
         const hoursLeft = (new Date(item.deadline) - new Date()) / 36e5;
-        if (hoursLeft < 0) score += 90;        // Overdue!
-        else if (hoursLeft <= 48) score += 80; // Due in < 48h
-        else if (hoursLeft <= 168) score += 45; // Due within 7 days
+        if (hoursLeft < 0) score += 90;
+        else if (hoursLeft <= 48) score += 80;
+        else if (hoursLeft <= 168) score += 45;
       }
 
       if (prog.priority === 'high') score += 30;
@@ -511,7 +569,6 @@
       const visibleSubjects = subjects.filter(s => !hiddenSubjects.has(s.id));
       const hiddenList = subjects.filter(s => hiddenSubjects.has(s.id));
 
-      // Update Hidden Drawer & Toggle Pill
       const hiddenToggle = document.getElementById('hiddenSubjectsToggle');
       const hiddenDrawer = document.getElementById('hiddenSubjectsDrawer');
       if (hiddenList.length > 0) {
@@ -530,7 +587,6 @@
         hiddenDrawer.classList.add('hidden');
       }
 
-      // Calculate overall completion using ONLY visible (registered) subjects
       const visibleItems = items.filter(i => !hiddenSubjects.has(i.subject_id));
       const totalDone = visibleItems.filter(i => (progressMap.get(i.id)?.status) === 'completed').length;
       const totalPct = visibleItems.length ? Math.round((totalDone / visibleItems.length) * 100) : 0;
@@ -546,6 +602,7 @@
         const done = subItems.filter(i => (progressMap.get(i.id)?.status) === 'completed').length;
         const pct = subItems.length ? Math.round((done / subItems.length) * 100) : 0;
         const isSelected = selectedSubjectId === sub.id;
+        const vaultLink = sub.notion_url || CONFIG.notionHubUrl;
 
         let countdownText = 'No exam date';
         let badgeColor = 'text-slate-400 bg-slate-800';
@@ -557,13 +614,13 @@
         }
 
         return `
-          <div onclick="toggleSubjectFilter('${sub.id}')" class="cursor-pointer min-w-[240px] glass border ${isSelected ? 'border-indigo-500 ring-1 ring-indigo-500' : 'border-slate-800 hover:border-slate-700'} rounded-xl p-4 transition shrink-0 group">
+          <div onclick="toggleSubjectFilter('${sub.id}')" class="cursor-pointer min-w-[250px] glass border ${isSelected ? 'border-indigo-500 ring-1 ring-indigo-500' : 'border-slate-800 hover:border-slate-700'} rounded-xl p-4 transition shrink-0">
             <div class="flex items-start justify-between gap-2 mb-2">
               <h3 class="font-semibold text-sm text-white truncate">${sub.name}</h3>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-[10px] px-2 py-0.5 rounded-md font-medium whitespace-nowrap ${badgeColor}">${countdownText}</span>
-                <button type="button" onclick="toggleHideSubject('${sub.id}', event)" title="Hide this subject (not registered)"
-                  class="text-[11px] text-slate-500 hover:text-rose-400 bg-slate-900/80 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-800/50 px-1.5 py-0.5 rounded transition">
+                <button type="button" onclick="toggleHideSubject('${sub.id}', event)" title="Hide unregistered subject"
+                  class="text-[11px] text-slate-500 hover:text-rose-400 bg-slate-900/80 hover:bg-rose-950/60 border border-slate-800 px-1.5 py-0.5 rounded transition">
                   Hide
                 </button>
               </div>
@@ -572,8 +629,14 @@
               <span>${done} / ${subItems.length} Done</span>
               <span class="font-semibold text-slate-200">${pct}%</span>
             </div>
-            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-2.5">
               <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
+              <span class="text-slate-500">Click card to filter</span>
+              <a href="${vaultLink}" target="_blank" onclick="event.stopPropagation()" class="text-indigo-400 hover:text-indigo-300 font-medium">
+                📘 Capsules & Labs ↗
+              </a>
             </div>
           </div>
         `;
@@ -590,12 +653,8 @@
         .filter(i => {
           const prog = progressMap.get(i.id) || { status: 'waiting', priority: 'medium' };
           if (prog.status === 'completed') return false;
-
           const isHighPriority = prog.priority === 'high';
-          const isDueWithin48h = i.deadline
-            ? (new Date(i.deadline) - now) / 36e5 <= 48
-            : false;
-
+          const isDueWithin48h = i.deadline ? (new Date(i.deadline) - now) / 36e5 <= 48 : false;
           return isHighPriority || isDueWithin48h;
         })
         .sort((a, b) => computeUrgencyScore(b) - computeUrgencyScore(a));
@@ -605,7 +664,7 @@
         return;
       }
 
-      grid.innerHTML = candidates.map(item => renderItemCard(item, true)).join('');
+      grid.innerHTML = candidates.map(item => renderItemCard(item)).join('');
     }
 
     function renderItemsFeed() {
@@ -624,10 +683,10 @@
         return;
       }
 
-      feed.innerHTML = filtered.map(item => renderItemCard(item, false)).join('');
+      feed.innerHTML = filtered.map(item => renderItemCard(item)).join('');
     }
 
-    function renderItemCard(item, isCompact) {
+    function renderItemCard(item) {
       const sub = subjects.find(s => s.id === item.subject_id);
       const prog = progressMap.get(item.id) || { status: 'waiting', priority: 'medium' };
       const crowdPct = crowdMap.get(item.id) || 0;
@@ -663,17 +722,14 @@
             </div>
             <div class="flex items-center gap-2">
               <h4 class="text-sm font-semibold ${prog.status === 'completed' ? 'line-through text-slate-400' : 'text-white'}">${item.title}</h4>
-              ${item.resource_url ? `<a href="${item.resource_url}" target="_blank" class="text-xs text-indigo-400 hover:underline shrink-0">Open ↗</a>` : ''}
+              ${item.resource_url ? `<a href="${item.resource_url}" target="_blank" class="text-xs text-indigo-400 hover:underline shrink-0">Slides ↗</a>` : ''}
             </div>
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
-            <!-- Cycle Personal Priority -->
             <button onclick="cyclePriority('${item.id}')" title="Click to change your personal priority" class="text-[11px] px-2.5 py-1.5 rounded-lg border font-medium transition ${prioStyles[prog.priority].cls}">
               ⚑ ${prioStyles[prog.priority].label}
             </button>
-
-            <!-- Cycle Status -->
             <button onclick="cycleStatus('${item.id}')" title="Click to update progress status" class="text-xs px-3 py-1.5 rounded-lg border font-semibold transition ${statusStyles[prog.status].cls}">
               ${statusStyles[prog.status].label}
             </button>
@@ -683,23 +739,63 @@
     }
 
     // =========================================================================
-    // 5. INTERACTIVE STATUS & PRIORITY UPDATES (SYNCED TO SUPABASE)
+    // 5. NOTION VAULT & CAPSULES VIEW
     // =========================================================================
-    window.cycleStatus = async function (itemId) {
+    function renderNotionVault() {
+      const grid = document.getElementById('notionSubjectsGrid');
+      const visibleSubjects = subjects.filter(s => !hiddenSubjects.has(s.id));
+
+      if (visibleSubjects.length === 0) {
+        grid.innerHTML = `<div class="text-xs text-slate-500">No visible subjects.</div>`;
+        return;
+      }
+
+      grid.innerHTML = visibleSubjects.map(sub => {
+        const subItems = items.filter(i => i.subject_id === sub.id);
+        const done = subItems.filter(i => (progressMap.get(i.id)?.status) === 'completed').length;
+        const firstDriveLink = subItems.find(i => i.resource_url)?.resource_url;
+        const notionTarget = sub.notion_url || CONFIG.notionHubUrl;
+
+        return `
+          <div class="glass border border-slate-800 hover:border-indigo-500/40 rounded-2xl p-5 flex flex-col justify-between gap-4 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[11px] font-mono text-indigo-300">${sub.code || 'ECE 28'}</span>
+                <span class="text-[11px] text-slate-400">${done}/${subItems.length} Lectures Done</span>
+              </div>
+              <h4 class="text-base font-bold text-white">${sub.name}</h4>
+              <p class="text-xs text-slate-400 mt-1">Exam Capsules, lab sheets, past exams & summarized notes.</p>
+            </div>
+
+            <div class="flex items-center gap-2 pt-3 border-t border-slate-800/80 text-xs">
+              <a href="${notionTarget}" target="_blank" class="flex-1 text-center bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 font-semibold py-2 rounded-xl transition">
+                📘 Open Notion Vault ↗
+              </a>
+              ${firstDriveLink ? `
+                <a href="${firstDriveLink}" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl transition" title="Open Google Drive Slides">
+                  📂 Drive
+                </a>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. STATUS & PRIORITY SYNC + CONFETTI
+    // =========================================================================
+    window.cycleStatus = async function(itemId) {
       const order = ['waiting', 'in_progress', 'completed'];
       const curr = progressMap.get(itemId) || { status: 'waiting', priority: 'medium' };
       const nextStatus = order[(order.indexOf(curr.status) + 1) % order.length];
 
       progressMap.set(itemId, { ...curr, status: nextStatus });
       renderAllStudyUI();
+      renderNotionVault();
 
-      // Fire confetti when a lecture or task is marked completed
       if (nextStatus === 'completed' && typeof confetti === 'function') {
-        confetti({
-          particleCount: 55,
-          spread: 65,
-          origin: { y: 0.72 }
-        });
+        confetti({ particleCount: 55, spread: 65, origin: { y: 0.72 } });
       }
 
       await sb.from('user_progress').upsert({
@@ -710,7 +806,6 @@
         updated_at: new Date().toISOString()
       });
 
-      // Refresh anonymous crowd stats quietly
       const { data: crowdRes } = await sb.rpc('get_crowd_stats');
       if (crowdRes) {
         crowdRes.forEach(c => {
@@ -720,7 +815,7 @@
       }
     };
 
-    window.cyclePriority = async function (itemId) {
+    window.cyclePriority = async function(itemId) {
       const order = ['low', 'medium', 'high'];
       const curr = progressMap.get(itemId) || { status: 'waiting', priority: 'medium' };
       const nextPrio = order[(order.indexOf(curr.priority) + 1) % order.length];
@@ -737,7 +832,7 @@
       });
     };
 
-    window.toggleSubjectFilter = function (subId) {
+    window.toggleSubjectFilter = function(subId) {
       selectedSubjectId = selectedSubjectId === subId ? 'ALL' : subId;
       document.getElementById('resetSubjectFilterBtn').classList.toggle('hidden', selectedSubjectId === 'ALL');
       const sub = subjects.find(s => s.id === selectedSubjectId);
@@ -759,10 +854,10 @@
       });
     });
 
-    // View Navigation
+    // Tab Navigation
     document.querySelectorAll('.nav-tab').forEach(tab => {
       tab.addEventListener('click', () => {
-        ['studyView', 'gradesView', 'adminView'].forEach(v => document.getElementById(v).classList.add('hidden'));
+        ['studyView', 'gradesView', 'notionView', 'adminView'].forEach(v => document.getElementById(v).classList.add('hidden'));
         document.getElementById(tab.dataset.view).classList.remove('hidden');
         document.querySelectorAll('.nav-tab').forEach(t => {
           t.classList.remove('bg-indigo-600', 'text-white');
@@ -774,19 +869,21 @@
     });
 
     // =========================================================================
-    // 6. REP ADMIN HANDLERS
+    // 7. REP ADMIN HANDLERS
     // =========================================================================
     document.getElementById('addSubjectForm').addEventListener('submit', async e => {
       e.preventDefault();
       const name = document.getElementById('newSubName').value.trim();
       const code = document.getElementById('newSubCode').value.trim();
       const exam_date = document.getElementById('newSubDate').value || null;
+      const notion_url = document.getElementById('newSubNotionUrl').value.trim() || null;
 
-      const { error } = await sb.from('subjects').insert({ name, code, exam_date });
+      const { error } = await sb.from('subjects').insert({ name, code, exam_date, notion_url });
       if (error) return alert(error.message);
       e.target.reset();
       await fetchStudyData();
       renderAllStudyUI();
+      renderNotionVault();
       alert('Subject added!');
     });
 
@@ -807,39 +904,59 @@
       alert('Published to all EC28 students!');
     });
 
+    document.getElementById('fillTwelveBtn').addEventListener('click', () => {
+      document.getElementById('bulkLinesInput').value = Array.from({ length: 12 }, (_, i) => `Lecture ${i + 1}`).join('\n');
+    });
+
+    document.getElementById('bulkAddForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const subject_id = document.getElementById('bulkSubjectSelect').value;
+      const lines = document.getElementById('bulkLinesInput').value.split('\n').map(l => l.trim()).filter(Boolean);
+
+      const payload = lines.map((line, idx) => {
+        const [rawTitle, rawUrl] = line.split('|').map(s => s.trim());
+        return {
+          subject_id,
+          item_type: 'lecture',
+          title: rawTitle,
+          resource_url: rawUrl || null,
+          created_at: new Date(Date.now() + idx * 1000).toISOString()
+        };
+      });
+
+      const { error } = await sb.from('items').insert(payload);
+      if (error) return alert(error.message);
+      e.target.reset();
+      await fetchStudyData();
+      renderAllStudyUI();
+      alert(`Published ${payload.length} lectures!`);
+    });
+
     // =========================================================================
-    // 7. LINKED COHORT GRADES LOADER (Configured for Abdo-su-do/ECE28)
+    // 8. LINKED COHORT GRADES LOADER (Abdo-su-do/ECE28)
     // =========================================================================
     async function loadLinkedGrades(studentId) {
       const tbody = document.getElementById('linkedGradesBody');
       const summaryEl = document.getElementById('navGradeSummary');
       const badgesEl = document.getElementById('gradeOverviewBadges');
 
-      // Link button to your full histogram & bell-curve portal
       badgesEl.innerHTML = `
-    <a href="./indexGradesOnly.html?id=${encodeURIComponent(studentId)}" target="_blank"
-       class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold px-3.5 py-2 rounded-xl transition">
-      📈 Open Full Bell Curves & Flex Card ↗
-    </a>
-  `;
-
-      const USER = 'Abdo-su-do';
-      const REPO = 'ECE28';
-      const FOLDER = 'subjects';
+        <a href="./indexGradesOnly.html?id=${encodeURIComponent(studentId)}" target="_blank"
+           class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+          📈 Open Fullscreen Bell Curves & Flex Card ↗
+        </a>
+      `;
 
       try {
         let fileEntries = [];
-
-        // 1. Try subjects.json if present
         const manifestRes = await fetch('./subjects.json', { cache: 'no-store' });
         if (manifestRes.ok) {
           const files = await manifestRes.json();
-          fileEntries = files.map(f => ({ name: f, url: `./${FOLDER}/${f}` }));
+          fileEntries = files.map(f => ({ name: f, url: `./${CONFIG.gradesFolder}/${f}` }));
         }
 
-        // 2. Fallback to GitHub Contents API (reads Acoustics_15.xlsx, DSP_28.xlsx, etc.)
         if (fileEntries.length === 0) {
-          const apiRes = await fetch(`https://api.github.com/repos/${USER}/${REPO}/contents/${FOLDER}`);
+          const apiRes = await fetch(`https://api.github.com/repos/${CONFIG.githubUser}/${CONFIG.githubRepo}/contents/${CONFIG.gradesFolder}`);
           if (apiRes.ok) {
             const data = await apiRes.json();
             fileEntries = data
@@ -887,14 +1004,14 @@
 
           const cleanTitle = entry.name.replace(/\.(xlsx|xls|csv)$/i, '').replace(/[_-]\d+$/, '').replace(/[_-]+/g, ' ');
           rowsHtml.push(`
-        <tr class="hover:bg-slate-800/40 transition">
-          <td class="py-3 px-4 font-semibold text-white">${cleanTitle}</td>
-          <td class="py-3 px-4 text-slate-200 font-bold">${me.score} / ${maxScore}</td>
-          <td class="py-3 px-4 text-slate-400">${avg.toFixed(2)}</td>
-          <td class="py-3 px-4 font-semibold ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${diff.toFixed(2)}</td>
-          <td class="py-3 px-4"><span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md font-semibold">Top ${topPct}%</span> <span class="text-slate-500 ml-1">(#${rank})</span></td>
-        </tr>
-      `);
+            <tr class="hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4 font-semibold text-white">${cleanTitle}</td>
+              <td class="py-3 px-4 text-slate-200 font-bold">${me.score} / ${maxScore}</td>
+              <td class="py-3 px-4 text-slate-400">${avg.toFixed(2)}</td>
+              <td class="py-3 px-4 font-semibold ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${diff.toFixed(2)}</td>
+              <td class="py-3 px-4"><span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md font-semibold">Top ${topPct}%</span> <span class="text-slate-500 ml-1">(#${rank})</span></td>
+            </tr>
+          `);
         }
 
         if (rowsHtml.length > 0 && maxTotal > 0) {
@@ -909,35 +1026,6 @@
         summaryEl.textContent = 'Grades offline';
       }
     }
-    window.scrollSubjects = function(offset) {
-      document.getElementById('subjectStrip').scrollBy({ left: offset, behavior: 'smooth' });
-    };
-    window.toggleHideSubject = async function(subId, event) {
-      if (event) event.stopPropagation(); // Prevent triggering subject filter click
-
-      if (hiddenSubjects.has(subId)) {
-        hiddenSubjects.delete(subId);
-      } else {
-        hiddenSubjects.add(subId);
-        if (selectedSubjectId === subId) {
-          selectedSubjectId = 'ALL';
-          document.getElementById('resetSubjectFilterBtn').classList.add('hidden');
-          document.getElementById('feedHeading').textContent = 'All Lectures & Tasks';
-        }
-      }
-
-      const arr = Array.from(hiddenSubjects);
-      localStorage.setItem(`ec28_hidden_${currentUser.id}`, JSON.stringify(arr));
-      renderAllStudyUI();
-
-      // Sync to Supabase profile
-      await sb.from('profiles').update({ hidden_subjects: arr }).eq('id', currentUser.id);
-    };
-
-    document.getElementById('hiddenSubjectsToggle').addEventListener('click', () => {
-      document.getElementById('hiddenSubjectsDrawer').classList.toggle('hidden');
-    });
   </script>
 </body>
-
 </html>
