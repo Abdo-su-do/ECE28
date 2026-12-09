@@ -105,6 +105,7 @@
           <button data-view="studyView" class="nav-tab px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition">⚡ Command Center</button>
           <button data-view="gradesView" class="nav-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">📊 Grades & Curves</button>
           <button data-view="notionView" class="nav-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">📘 Notion & Capsules</button>
+          <button data-view="teamsView" class="nav-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">👥 Team Finder</button>
           <button id="adminTabBtn" data-view="adminView" class="nav-tab hidden px-3 py-1.5 rounded-lg text-amber-300 hover:bg-slate-800 transition">⚙️ Rep Admin</button>
         </nav>
 
@@ -251,6 +252,56 @@
         </div>
       </div>
 
+      <!-- ==================== TAB 4: TEAM FINDER & PROJECT GROUPS ==================== -->
+      <div id="teamsView" class="hidden space-y-6">
+        <!-- Project Selector Header -->
+        <div class="glass border border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">👥 Project Team Finder</h2>
+            <p id="activeProjectMeta" class="text-xs text-slate-400">Select a project to browse available classmates or manage your squad.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="projectSelectDropdown" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white font-semibold min-w-[240px]"></select>
+            <button type="button" onclick="loadTeamsData()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs px-3 py-2 rounded-xl transition" title="Refresh requests & teams">
+              🔄 Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Two-Column Workspace -->
+        <div id="teamsWorkspace" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left 2 Columns: Available Classmates Pool -->
+          <div class="lg:col-span-2 space-y-4">
+            <div class="glass border border-slate-800 rounded-2xl p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-bold text-white">Available Classmates & Open Spots</h3>
+                <input type="text" id="teammateSearchInput" placeholder="Search name or ID..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-56 focus:border-indigo-500 focus:outline-none" />
+              </div>
+              <div id="availableTeammatesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: My Squad & Requests Inbox -->
+          <div class="space-y-4">
+            <!-- My Squad Card -->
+            <div class="glass border border-indigo-500/30 rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-white">🛡️ Your Squad</h3>
+                <span id="mySquadCountBadge" class="text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2.5 py-0.5 rounded-full">0 / 0</span>
+              </div>
+              <div id="mySquadList" class="space-y-2 text-xs"></div>
+              <div id="mySquadActions" class="pt-2 flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Incoming & Sent Requests Card -->
+            <div class="glass border border-slate-800 rounded-2xl p-5 space-y-3">
+              <h3 class="text-sm font-bold text-white">📩 Invites & Join Requests</h3>
+              <div id="teamRequestsList" class="space-y-2.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- ==================== TAB 4: REP ADMIN PANEL ==================== -->
       <div id="adminView" class="hidden space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -316,6 +367,48 @@
               <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-xl transition">
                 🚀 Publish to All Students
               </button>
+            </form>
+          </div>
+
+          <!-- 4. Publish New Group Project (Isolated from Tasks) -->
+          <div class="glass border border-indigo-500/30 rounded-2xl p-6 space-y-4 md:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">4. Publish Group Project (Team Matching)</h2>
+                <p class="text-xs text-slate-400">Creates a dedicated project in Team Finder with min/max member limits (separate from tasks).</p>
+              </div>
+              <button type="button" id="exportTeamsRosterBtn" class="bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 text-xs px-3 py-1.5 rounded-lg transition">
+                📋 Copy Selected Project Teams Roster
+              </button>
+            </div>
+            <form id="addProjectForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+              <div class="sm:col-span-2">
+                <label class="block text-slate-400 mb-1">Project Title</label>
+                <input type="text" id="newProjTitle" required placeholder="e.g. Embedded Systems Final Project" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Subject (Optional)</label>
+                <select id="newProjSubject" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-slate-400 mb-1">Min</label>
+                  <input type="number" id="newProjMin" required min="1" max="20" value="2" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">Max</label>
+                  <input type="number" id="newProjMax" required min="1" max="20" value="5" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+                </div>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-slate-400 mb-1">Notes / Rules (Optional)</label>
+                <input type="text" id="newProjNotes" placeholder="e.g. Submit team roster before Dec 20" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-white" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-xl transition">
+                  + Publish Project
+                </button>
+              </div>
             </form>
           </div>
 
@@ -474,9 +567,10 @@
       document.getElementById('gradesIframe').src = `./indexGradesOnly.html?id=${encodedId}`;
       document.getElementById('openStandaloneGradesLink').href = `./indexGradesOnly.html?id=${encodedId}`;
 
-      await Promise.all([fetchStudyData(), loadLinkedGrades(currentProfile.student_id)]);
+      await Promise.all([fetchStudyData(), loadLinkedGrades(currentProfile.student_id), loadTeamsData()]);
       renderAllStudyUI();
       renderNotionVault();
+
     }
 
     async function fetchStudyData() {
@@ -885,7 +979,7 @@
     // Tab Navigation
     document.querySelectorAll('.nav-tab').forEach(tab => {
       tab.addEventListener('click', () => {
-        ['studyView', 'gradesView', 'notionView', 'adminView'].forEach(v => document.getElementById(v).classList.add('hidden'));
+        ['studyView', 'gradesView', 'notionView', 'teamsView', 'adminView'].forEach(v => document.getElementById(v).classList.add('hidden'));
         document.getElementById(tab.dataset.view).classList.remove('hidden');
         document.querySelectorAll('.nav-tab').forEach(t => {
           t.classList.remove('bg-indigo-600', 'text-white');
@@ -958,6 +1052,306 @@
       await fetchStudyData();
       renderAllStudyUI();
       alert(`Published ${payload.length} lectures!`);
+    });
+
+    // =========================================================================
+    // 7B. ISOLATED TEAM FINDER & MATCHING MODULE
+    // =========================================================================
+    let allProfiles = [];
+    let projectsList = [];
+    let projectMembers = [];
+    let projectRequests = [];
+    let selectedProjectId = null;
+
+    async function loadTeamsData() {
+      const [profRes, projRes] = await Promise.all([
+        sb.from('profiles').select('id, student_id, display_name, hidden_subjects'),
+        sb.from('projects').select('*').order('created_at', { ascending: false })
+      ]);
+
+      allProfiles = profRes.data || [];
+      projectsList = projRes.data || [];
+
+      // Populate Admin Project Subject dropdown
+      const projSubEl = document.getElementById('newProjSubject');
+      if (projSubEl) {
+        projSubEl.innerHTML = `<option value="">General / All Cohort</option>` +
+          subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      }
+
+      const dropdown = document.getElementById('projectSelectDropdown');
+      if (projectsList.length === 0) {
+        dropdown.innerHTML = `<option value="">No projects published yet</option>`;
+        document.getElementById('teamsWorkspace').classList.add('opacity-50', 'pointer-events-none');
+        return;
+      }
+
+      document.getElementById('teamsWorkspace').classList.remove('opacity-50', 'pointer-events-none');
+      if (!selectedProjectId || !projectsList.some(p => p.id === selectedProjectId)) {
+        selectedProjectId = projectsList[0].id;
+      }
+
+      dropdown.innerHTML = projectsList.map(p => `<option value="${p.id}" ${p.id === selectedProjectId ? 'selected' : ''}>${p.title} (${p.min_members}–${p.max_members} members)</option>`).join('');
+      await refreshSelectedProjectState();
+    }
+
+    async function refreshSelectedProjectState() {
+      if (!selectedProjectId) return;
+      const proj = projectsList.find(p => p.id === selectedProjectId);
+      const sub = subjects.find(s => s.id === proj.subject_id);
+      document.getElementById('activeProjectMeta').textContent =
+        `${sub ? sub.name + ' • ' : ''}Team Size: ${proj.min_members} to ${proj.max_members} members${proj.notes ? ' • ' + proj.notes : ''}`;
+
+      const [memRes, reqRes] = await Promise.all([
+        sb.from('team_members').select('*').eq('project_id', selectedProjectId),
+        sb.from('team_requests').select('*').eq('project_id', selectedProjectId).eq('status', 'pending')
+      ]);
+
+      projectMembers = memRes.data || [];
+      projectRequests = reqRes.data || [];
+      renderTeamsUI();
+    }
+
+    function renderTeamsUI() {
+      const proj = projectsList.find(p => p.id === selectedProjectId);
+      if (!proj) return;
+
+      const myMembership = projectMembers.find(m => m.user_id === currentUser.id);
+      const myTeamMembers = myMembership
+        ? projectMembers.filter(m => m.team_id === myMembership.team_id)
+        : [];
+      const myTeamUserIds = new Set(myTeamMembers.map(m => m.user_id));
+      const myCurrentCount = myMembership ? myTeamMembers.length : 1;
+
+      // 1. Render My Squad
+      const squadList = document.getElementById('mySquadList');
+      const squadActions = document.getElementById('mySquadActions');
+      document.getElementById('mySquadCountBadge').textContent = `${myCurrentCount} / ${proj.max_members}`;
+
+      if (!myMembership) {
+        squadList.innerHTML = `<div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-300">
+          You are currently <strong>Solo (1/${proj.max_members})</strong>. Invite classmates from the left or accept an incoming request.
+        </div>`;
+        squadActions.innerHTML = '';
+      } else {
+        squadList.innerHTML = myTeamMembers.map(m => {
+          const p = allProfiles.find(x => x.id === m.user_id);
+          return `<div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 px-3 py-2 rounded-xl">
+            <div>
+              <span class="font-semibold text-white">${p?.display_name || 'Student'}</span>
+              <span class="text-slate-400 font-mono ml-1.5">(${p?.student_id || '--'})</span>
+            </div>
+            ${m.user_id === currentUser.id ? '<span class="text-[10px] text-indigo-400 font-semibold">You</span>' : ''}
+          </div>`;
+        }).join('');
+
+        squadActions.innerHTML = `
+          <button type="button" onclick="copyMySquadRoster()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-2 rounded-xl font-medium transition">
+            📋 Copy Squad IDs
+          </button>
+          <button type="button" onclick="leaveCurrentTeam()" class="bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 border border-rose-800/50 px-3 py-2 rounded-xl font-medium transition">
+            Leave
+          </button>
+        `;
+      }
+
+      // 2. Render Requests Inbox (Any squad member can approve incoming requests for their team)
+      const reqList = document.getElementById('teamRequestsList');
+      const relevantReqs = projectRequests.filter(r =>
+        r.receiver_id === currentUser.id ||
+        r.sender_id === currentUser.id ||
+        myTeamUserIds.has(r.receiver_id)
+      );
+
+      if (relevantReqs.length === 0) {
+        reqList.innerHTML = `<p class="text-slate-500">No pending invites or join requests.</p>`;
+      } else {
+        reqList.innerHTML = relevantReqs.map(r => {
+          const sender = allProfiles.find(p => p.id === r.sender_id);
+          const receiver = allProfiles.find(p => p.id === r.receiver_id);
+          const isIncoming = r.receiver_id === currentUser.id || myTeamUserIds.has(r.receiver_id);
+
+          if (isIncoming) {
+            return `<div class="p-3 rounded-xl bg-slate-900 border border-indigo-500/30 space-y-2">
+              <p class="text-slate-200"><strong>${sender?.display_name || 'Student'}</strong> <span class="font-mono text-slate-400">(${sender?.student_id})</span> wants to team up.</p>
+              <div class="flex gap-2">
+                <button type="button" onclick="respondTeamRequest('${r.id}', 'accepted')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-1.5 rounded-lg transition">✓ Approve</button>
+                <button type="button" onclick="respondTeamRequest('${r.id}', 'declined')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-1.5 rounded-lg transition">✕ Decline</button>
+              </div>
+            </div>`;
+          } else {
+            return `<div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between">
+              <span class="text-slate-300">Sent to <strong>${receiver?.display_name || 'Student'}</strong></span>
+              <button type="button" onclick="respondTeamRequest('${r.id}', 'declined')" class="text-rose-400 hover:underline">Cancel</button>
+            </div>`;
+          }
+        }).join('');
+      }
+
+      // 3. Render Available Classmates Pool
+      const query = document.getElementById('teammateSearchInput').value.trim().toLowerCase();
+      const grid = document.getElementById('availableTeammatesGrid');
+
+      const candidates = allProfiles.filter(p => {
+        if (p.id === currentUser.id || myTeamUserIds.has(p.id)) return false;
+        if (proj.subject_id && Array.isArray(p.hidden_subjects) && p.hidden_subjects.includes(proj.subject_id)) return false;
+
+        const theirMem = projectMembers.find(m => m.user_id === p.id);
+        const theirTeamSize = theirMem ? projectMembers.filter(m => m.team_id === theirMem.team_id).length : 1;
+        // Hide students whose team is already full or too big to merge with your squad
+        if (theirTeamSize >= proj.max_members) return false;
+        if (myCurrentCount + theirTeamSize > proj.max_members) return false;
+
+        if (query) {
+          const hay = `${p.display_name || ''} ${p.student_id || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (candidates.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 text-xs text-slate-500 p-4 text-center">No matching available classmates with open capacity.</div>`;
+        return;
+      }
+
+      grid.innerHTML = candidates.map(p => {
+        const theirMem = projectMembers.find(m => m.user_id === p.id);
+        const theirTeamSize = theirMem ? projectMembers.filter(m => m.team_id === theirMem.team_id).length : 1;
+        const alreadySent = projectRequests.some(r => r.sender_id === currentUser.id && r.receiver_id === p.id);
+
+        return `<div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-white truncate">${p.display_name || 'Student'}</p>
+            <div class="flex items-center gap-2 text-[11px] text-slate-400">
+              <span class="font-mono">${p.student_id}</span>
+              <span>•</span>
+              <span class="${theirTeamSize > 1 ? 'text-amber-300' : 'text-emerald-400'}">
+                ${theirTeamSize > 1 ? `In squad (${theirTeamSize}/${proj.max_members})` : 'Solo'}
+              </span>
+            </div>
+          </div>
+          <button type="button" ${alreadySent ? 'disabled' : `onclick="sendTeamRequest('${p.id}')"`}
+            class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg transition ${alreadySent ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-500 text-white'}">
+            ${alreadySent ? 'Pending...' : '+ Invite'}
+          </button>
+        </div>`;
+      }).join('');
+    }
+
+    window.sendTeamRequest = async function(receiverId) {
+      const { error } = await sb.from('team_requests').insert({
+        project_id: selectedProjectId,
+        sender_id: currentUser.id,
+        receiver_id: receiverId
+      });
+      if (error) return alert(error.message);
+      await refreshSelectedProjectState();
+    };
+
+    window.respondTeamRequest = async function(reqId, decision) {
+      const req = projectRequests.find(r => r.id === reqId);
+      if (!req) return;
+
+      if (decision === 'declined') {
+        await sb.from('team_requests').delete().eq('id', reqId);
+        return refreshSelectedProjectState();
+      }
+
+      const proj = projectsList.find(p => p.id === selectedProjectId);
+      const { data: latestMembers } = await sb.from('team_members').select('*').eq('project_id', selectedProjectId);
+
+      const senderMem = latestMembers.find(m => m.user_id === req.sender_id);
+      const receiverMem = latestMembers.find(m => m.user_id === req.receiver_id);
+
+      const senderGroup = senderMem ? latestMembers.filter(m => m.team_id === senderMem.team_id) : [{ user_id: req.sender_id }];
+      const receiverGroup = receiverMem ? latestMembers.filter(m => m.team_id === receiverMem.team_id) : [{ user_id: req.receiver_id }];
+
+      if (senderGroup.length + receiverGroup.length > proj.max_members) {
+        alert(`Cannot approve: combined squad would exceed the max limit of ${proj.max_members} members.`);
+        return;
+      }
+
+      let targetTeamId = receiverMem?.team_id || senderMem?.team_id;
+      if (!targetTeamId) {
+        const { data: newTeam, error: tErr } = await sb.from('teams').insert({ project_id: selectedProjectId }).select().single();
+        if (tErr) return alert(tErr.message);
+        targetTeamId = newTeam.id;
+      }
+
+      // Merge both groups into targetTeamId
+      const allUserIds = Array.from(new Set([...senderGroup.map(x => x.user_id), ...receiverGroup.map(x => x.user_id)]));
+      await sb.from('team_members').delete().eq('project_id', selectedProjectId).in('user_id', allUserIds);
+      await sb.from('team_members').insert(allUserIds.map(uid => ({
+        project_id: selectedProjectId,
+        team_id: targetTeamId,
+        user_id: uid
+      })));
+
+      await sb.from('team_requests').update({ status: 'accepted' }).eq('id', reqId);
+      if (typeof confetti === 'function') confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+      await refreshSelectedProjectState();
+    };
+
+    window.leaveCurrentTeam = async function() {
+      if (!confirm('Leave your current squad for this project?')) return;
+      await sb.from('team_members').delete().eq('project_id', selectedProjectId).eq('user_id', currentUser.id);
+      await refreshSelectedProjectState();
+    };
+
+    window.copyMySquadRoster = function() {
+      const myMem = projectMembers.find(m => m.user_id === currentUser.id);
+      if (!myMem) return;
+      const lines = projectMembers
+        .filter(m => m.team_id === myMem.team_id)
+        .map((m, idx) => {
+          const p = allProfiles.find(x => x.id === m.user_id);
+          return `${idx + 1}. ${p?.display_name || 'Student'} - ${p?.student_id || ''}`;
+        });
+      navigator.clipboard.writeText(lines.join('\n'));
+      alert('Squad roster copied to clipboard!');
+    };
+
+    document.getElementById('projectSelectDropdown').addEventListener('change', async e => {
+      selectedProjectId = e.target.value;
+      await refreshSelectedProjectState();
+    });
+
+    document.getElementById('teammateSearchInput').addEventListener('input', () => renderTeamsUI());
+
+    // Admin: Publish New Project
+    document.getElementById('addProjectForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const title = document.getElementById('newProjTitle').value.trim();
+      const subject_id = document.getElementById('newProjSubject').value || null;
+      const min_members = parseInt(document.getElementById('newProjMin').value, 10);
+      const max_members = parseInt(document.getElementById('newProjMax').value, 10);
+      const notes = document.getElementById('newProjNotes').value.trim() || null;
+
+      if (max_members < min_members) return alert('Max members cannot be less than Min members.');
+
+      const { error } = await sb.from('projects').insert({ title, subject_id, min_members, max_members, notes });
+      if (error) return alert(error.message);
+      e.target.reset();
+      await loadTeamsData();
+      alert('Project published to Team Finder!');
+    });
+
+    // Admin: Copy All Teams Roster for Selected Project
+    document.getElementById('exportTeamsRosterBtn').addEventListener('click', () => {
+      if (!selectedProjectId || projectMembers.length === 0) return alert('No teams formed yet for this project.');
+      const grouped = new Map();
+      projectMembers.forEach(m => {
+        if (!grouped.has(m.team_id)) grouped.set(m.team_id, []);
+        const p = allProfiles.find(x => x.id === m.user_id);
+        grouped.get(m.team_id).push(`${p?.display_name || 'Student'} (${p?.student_id || ''})`);
+      });
+      let out = '';
+      let groupNum = 1;
+      grouped.forEach(members => {
+        out += `Team ${groupNum++}: ${members.join(', ')}\n`;
+      });
+      navigator.clipboard.writeText(out);
+      alert('All formed teams copied to clipboard!');
     });
 
     // =========================================================================
