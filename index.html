@@ -412,6 +412,42 @@
             </form>
           </div>
 
+          <!-- 5. Admin-Only Cohort Leaderboard (Fair Cumulative %) -->
+          <div id="adminLeaderboardCard" class="glass border border-amber-500/30 rounded-2xl p-6 space-y-4 md:col-span-2">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  🏆 Cohort Cumulative Leaderboard <span class="text-[10px] uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full">Admin Only</span>
+                </h2>
+                <p class="text-xs text-slate-400">Ranked fairly by cumulative percentage across each student's graded subjects. Names auto-link from registered profiles.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="leaderboardSearchInput" placeholder="Filter by ID or name..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-48 focus:border-amber-500 focus:outline-none" />
+                <button type="button" id="exportLeaderboardCsvBtn" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs px-3 py-1.5 rounded-xl transition">
+                  📥 Export CSV
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-800 max-h-[480px] overflow-y-auto thin-scrollbar">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-900 text-slate-400 uppercase tracking-wider border-b border-slate-800 sticky top-0">
+                  <tr>
+                    <th class="py-3 px-4">Rank</th>
+                    <th class="py-3 px-4">Student ID</th>
+                    <th class="py-3 px-4">Registered Name</th>
+                    <th class="py-3 px-4">Subjects Counted</th>
+                    <th class="py-3 px-4">Total Marks</th>
+                    <th class="py-3 px-4">Cumulative %</th>
+                  </tr>
+                </thead>
+                <tbody id="adminLeaderboardBody" class="divide-y divide-slate-800/70 bg-slate-900/40">
+                  <tr><td colspan="6" class="py-6 text-center text-slate-500">Loading cohort standings...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
           <!-- 3. Bulk Publish 12 Lectures -->
           <div class="glass border border-slate-800 rounded-2xl p-6 space-y-4 md:col-span-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1058,6 +1094,7 @@
     // 7B. ISOLATED TEAM FINDER & MATCHING MODULE
     // =========================================================================
     let allProfiles = [];
+    let adminLeaderboardData = [];
     let projectsList = [];
     let projectMembers = [];
     let projectRequests = [];
@@ -1394,6 +1431,8 @@
 
         let earnedTotal = 0, maxTotal = 0;
         const rowsHtml = [];
+        // Track every student's fair cumulative percentage across all sheets
+        const cohortTotals = new Map(); // id -> { id, earned, max, subjectsCount }
 
         for (const entry of fileEntries) {
           const fRes = await fetch(entry.url);
@@ -1410,13 +1449,26 @@
             .map(r => ({ id: String(r[idKey]).trim(), score: parseFloat(r[scoreKey]) }))
             .filter(r => r.id && !isNaN(r.score));
 
-          const me = parsed.find(r => r.id.toLowerCase() === studentId.toLowerCase());
-          if (!me) continue;
+          if (!parsed.length) continue;
 
           const maxMatch = entry.name.match(/[_-](\d+)\./);
           const highest = Math.max(...parsed.map(p => p.score));
           const maxScore = maxMatch ? parseFloat(maxMatch[1]) : ([10, 15, 20, 25, 28, 30, 50, 100].find(s => s >= highest) || 100);
           const avg = parsed.reduce((a, b) => a + b.score, 0) / parsed.length;
+
+          // Accumulate totals for every student in this sheet
+          parsed.forEach(p => {
+            const normId = p.id.toLowerCase();
+            const existing = cohortTotals.get(normId) || { id: p.id, earned: 0, max: 0, subjectsCount: 0 };
+            existing.earned += p.score;
+            existing.max += maxScore;
+            existing.subjectsCount += 1;
+            cohortTotals.set(normId, existing);
+          });
+
+          const me = parsed.find(r => r.id.toLowerCase() === studentId.toLowerCase());
+          if (!me) continue;
+
           const rank = parsed.filter(p => p.score > me.score).length + 1;
           const topPct = ((rank / parsed.length) * 100).toFixed(1);
           const diff = me.score - avg;
@@ -1444,10 +1496,95 @@
           summaryEl.textContent = `No grade entries found for ID ${studentId}`;
           tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500">No marks recorded yet for ID ${studentId}.</td></tr>`;
         }
+
+        // Build Admin-Only Leaderboard
+        if (currentProfile?.is_admin) {
+          // Ensure profiles are loaded so names match IDs
+          if (allProfiles.length === 0) {
+            const { data: profs } = await sb.from('profiles').select('id, student_id, display_name');
+            allProfiles = profs || [];
+          }
+
+          const nameById = new Map();
+          allProfiles.forEach(p => {
+            if (p.student_id) nameById.set(String(p.student_id).trim().toLowerCase(), p.display_name || p.student_id);
+          });
+
+          adminLeaderboardData = Array.from(cohortTotals.values())
+            .filter(s => s.max > 0)
+            .map(s => {
+              const pct = (s.earned / s.max) * 100;
+              const matchedName = nameById.get(s.id.toLowerCase()) || '— Not Registered —';
+              return {
+                ...s,
+                name: matchedName,
+                pct,
+                earnedRounded: Math.round(s.earned * 100) / 100
+              };
+            })
+            .sort((a, b) => b.pct - a.pct)
+            .map((item, idx) => ({ ...item, rank: idx + 1 }));
+
+          renderAdminLeaderboard();
+        }
       } catch (err) {
         summaryEl.textContent = 'Grades offline';
       }
     }
+
+    function renderAdminLeaderboard() {
+      if (!currentProfile?.is_admin) return;
+      const tbody = document.getElementById('adminLeaderboardBody');
+      const query = (document.getElementById('leaderboardSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = adminLeaderboardData.filter(row => {
+        if (!query) return true;
+        return row.id.toLowerCase().includes(query) || row.name.toLowerCase().includes(query);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No students match your search.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => {
+        let medal = `<span class="text-slate-400 font-mono">#${row.rank}</span>`;
+        if (row.rank === 1) medal = `<span class="text-amber-300 font-bold">🥇 #1</span>`;
+        else if (row.rank === 2) medal = `<span class="text-slate-200 font-bold">🥈 #2</span>`;
+        else if (row.rank === 3) medal = `<span class="text-amber-600 font-bold">🥉 #3</span>`;
+
+        const isUnregistered = row.name === '— Not Registered —';
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-4">${medal}</td>
+            <td class="py-2.5 px-4 font-mono text-indigo-300 font-semibold">${row.id}</td>
+            <td class="py-2.5 px-4 ${isUnregistered ? 'text-slate-500 italic' : 'text-white font-medium'}">${row.name}</td>
+            <td class="py-2.5 px-4 text-slate-400">${row.subjectsCount}</td>
+            <td class="py-2.5 px-4 text-slate-300">${row.earnedRounded} / ${row.max}</td>
+            <td class="py-2.5 px-4 font-bold text-emerald-400">${row.pct.toFixed(2)}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('leaderboardSearchInput')?.addEventListener('input', renderAdminLeaderboard);
+
+    document.getElementById('exportLeaderboardCsvBtn')?.addEventListener('click', () => {
+      if (!currentProfile?.is_admin || adminLeaderboardData.length === 0) return;
+      const csvLines = [
+        'Rank,Student ID,Name,Subjects Counted,Earned,Max,Cumulative %',
+        ...adminLeaderboardData.map(r =>
+          `${r.rank},"${r.id}","${r.name.replace(/"/g, '""')}",${r.subjectsCount},${r.earnedRounded},${r.max},${r.pct.toFixed(2)}%`
+        )
+      ];
+      const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `EC28_Leaderboard_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
   </script>
 </body>
 <footer>
