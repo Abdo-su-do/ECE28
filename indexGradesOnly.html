@@ -31,24 +31,23 @@
     }
 
     .glass {
-      background: rgba(30, 41, 59, 0.68);
-      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, 0.88);
     }
   </style>
   <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-W6BQ6H2MCV"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-W6BQ6H2MCV');
-</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-W6BQ6H2MCV"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-W6BQ6H2MCV');
+  </script>
 </head>
 
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
 
   <!-- Top Navbar -->
-  <header class="border-b border-slate-800 bg-slate-900/85 sticky top-0 z-30 backdrop-blur-md">
+  <header class="border-b border-slate-800 bg-slate-900/95 sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
         <div
@@ -76,7 +75,7 @@
         <!-- Max Score Override (Hidden in All-Subjects mode) -->
         <div id="maxOverrideBox" class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5"
           title="Full mark for this exam (auto-detected, click to adjust)">
-          <span class="text-xs text-slate-400 mr-2">Max:</span>
+          <span class="text-xs text-slate-400 mr-2">Full Mark:</span>
           <input type="number" id="maxScoreInput" min="1" step="any" value="100"
             class="w-14 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white font-semibold text-center focus:outline-none focus:border-indigo-500" />
         </div>
@@ -143,9 +142,13 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-xl">
-            <span class="text-xs text-slate-400">Your Score</span>
-            <p id="stScore" class="text-2xl font-bold text-white mt-1">--</p>
-            <p id="stPercentage" class="text-xs text-slate-500 mt-0.5">--%</p>
+            <span class="text-xs text-slate-400">Your Score (vs. Full Mark)</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <p id="stScore" class="text-2xl font-bold text-white">--</p>
+              <span id="stLetterBadge"
+                class="text-xs font-extrabold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">--</span>
+            </div>
+            <p id="stPercentage" class="text-xs text-slate-400 mt-1">--%</p>
           </div>
           <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-xl">
             <span class="text-xs text-slate-400">Cohort Percentile</span>
@@ -165,21 +168,24 @@
         </div>
 
         <!-- "What Do I Need on the Final?" Target Calculator -->
-        <div class="bg-slate-900/70 border border-slate-800/90 rounded-xl p-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="bg-slate-900/70 border border-slate-800/90 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-300">🎯 "What Do I Need on the
                 Final?" Planner</h3>
-              <p class="text-[11px] text-slate-400">Marks required out of remaining coursework/final to reach each grade
-                tier:</p>
+              <p class="text-[11px] text-slate-400">Marks required out of the final exam (based on official GPA rubric):</p>
             </div>
             <div class="flex items-center gap-2 text-xs">
-              <span class="text-slate-400">Remaining Marks:</span>
-              <input type="number" id="remainingMarksInput" min="1" max="300" value="70"
+              <span class="text-slate-400">Final Exam Marks:</span>
+              <input type="number" id="remainingMarksInput" min="0" max="300" value="65"
                 class="w-16 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-center font-semibold text-white focus:outline-none focus:border-indigo-500" />
             </div>
           </div>
-          <div id="targetGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+
+          <!-- Dynamic Ceiling / A-Grade Reachability Banner -->
+          <div id="finalReachabilityBanner" class="text-xs rounded-lg px-3 py-2 border"></div>
+
+          <div id="targetGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 text-xs"></div>
         </div>
       </div>
 
@@ -188,7 +194,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-semibold text-white">Cumulative Report Card</h3>
-            <p class="text-xs text-slate-400">Combined standing across all uploaded subjects</p>
+            <p class="text-xs text-slate-400">Combined standing across all uploaded subjects (against full marks)</p>
           </div>
           <button id="openCumulativeShareBtn"
             class="flex items-center gap-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-md transition">
@@ -226,7 +232,7 @@
               <tr>
                 <th class="py-3 px-4">Subject</th>
                 <th class="py-3 px-4">Your Score</th>
-                <th class="py-3 px-4">Percentage</th>
+                <th class="py-3 px-4">Percentage & Grade</th>
                 <th class="py-3 px-4">Subject Average</th>
                 <th class="py-3 px-4">Standing</th>
               </tr>
@@ -315,11 +321,11 @@
             <thead class="bg-slate-900 text-slate-400 uppercase tracking-wider border-b border-slate-800">
               <tr>
                 <th class="py-3 px-4">Subject</th>
-                <th class="py-3 px-4">Max</th>
+                <th class="py-3 px-4">Full Mark</th>
                 <th class="py-3 px-4">Average (Mean)</th>
                 <th class="py-3 px-4">Std Dev (σ)</th>
                 <th class="py-3 px-4">Top 25% (Q3)</th>
-                <th class="py-3 px-4">Pass Rate</th>
+                <th class="py-3 px-4">Pass Rate (≥50%)</th>
                 <th class="py-3 px-4">Students</th>
               </tr>
             </thead>
@@ -333,7 +339,7 @@
 
   <!-- Shareable Flex Card Modal -->
   <div id="shareModal"
-    class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold text-white">Shareable Achievement Card</h3>
@@ -358,7 +364,7 @@
         </div>
         <div class="grid grid-cols-3 gap-2 pt-4 border-t border-white/10 text-xs">
           <div>
-            <p class="text-slate-400 text-[10px] uppercase">Score</p>
+            <p class="text-slate-400 text-[10px] uppercase">Score & Grade</p>
             <p id="cardScoreVal" class="font-bold text-white mt-0.5">--</p>
           </div>
           <div>
@@ -401,6 +407,29 @@
       storageKey: 'ec28_saved_student_id'
     };
 
+    // Official University Grading Rubric (Descending Order)
+    const GRADE_RUBRIC = [
+      { grade: 'A+', minPct: 97, points: '4.00' },
+      { grade: 'A',  minPct: 93, points: '4.00' },
+      { grade: 'A-', minPct: 89, points: '3.70' },
+      { grade: 'B+', minPct: 84, points: '3.30' },
+      { grade: 'B',  minPct: 80, points: '3.00' },
+      { grade: 'B-', minPct: 76, points: '2.70' },
+      { grade: 'C+', minPct: 73, points: '2.30' },
+      { grade: 'C',  minPct: 70, points: '2.00' },
+      { grade: 'C-', minPct: 67, points: '1.70' },
+      { grade: 'D+', minPct: 64, points: '1.30' },
+      { grade: 'D',  minPct: 60, points: '1.00' },
+      { grade: 'F',  minPct: 0,  points: '0.00' }
+    ];
+
+    function getRubricGrade(pct) {
+      for (const tier of GRADE_RUBRIC) {
+        if (pct >= tier.minPct - 1e-6) return tier;
+      }
+      return { grade: 'F', minPct: 0, points: '0.00' };
+    }
+
     let allSubjectsData = new Map();
     let subjectOrder = [];
     let activeSubjectKey = '';
@@ -419,8 +448,8 @@
 
     function showBanner(msg, type = 'info') {
       statusBanner.className = `rounded-xl p-4 border text-sm ${type === 'error'
-          ? 'bg-rose-950/60 border-rose-800 text-rose-200'
-          : 'bg-indigo-950/60 border-indigo-800 text-indigo-200'
+        ? 'bg-rose-950/60 border-rose-800 text-rose-200'
+        : 'bg-indigo-950/60 border-indigo-800 text-indigo-200'
         }`;
       statusBanner.innerHTML = msg;
       statusBanner.classList.remove('hidden');
@@ -498,9 +527,11 @@
       if (headerMatch) headerMaxFound = parseFloat(headerMatch[1]);
 
       const highestMark = Math.max(...cleanRecords.map(r => r.score));
+      // Strictly preserve explicit full marks (from column, header, or filename like subject_25.xlsx)
+      // so bonus marks above the full mark (e.g., 35/25) never inflate the full mark!
       let detectedMax = columnMaxFound || headerMaxFound || (fileMax ? parseFloat(fileMax) : null);
 
-      if (!detectedMax || detectedMax < highestMark) {
+      if (!detectedMax) {
         const standardScales = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 75, 80, 90, 100, 120, 150, 200];
         detectedMax = standardScales.find(s => s >= highestMark) || Math.ceil(highestMark / 5) * 5 || 10;
       }
@@ -532,6 +563,7 @@
       const stdDev = Math.sqrt(variance);
       const high = scores[n - 1];
       const low = scores[0];
+      // Keep graph/KPI pass rate at 50% of Full Mark as requested
       const passThreshold = sub.maxScore * 0.5;
       const passCount = scores.filter(s => s >= passThreshold).length;
       const passRate = (passCount / n) * 100;
@@ -663,7 +695,7 @@
       document.getElementById('statPassCount').textContent = `${st.passCount} / ${st.n} (≥${fmtNum(st.passThreshold)})`;
       document.getElementById('statHigh').textContent = `${fmtNum(st.high)} / ${sub.maxScore}`;
       document.getElementById('statLow').textContent = `Lowest: ${fmtNum(st.low)} • N: ${st.n}`;
-      document.getElementById('chartTitle').textContent = `${sub.name} — Distribution & Bell Curve (Out of ${sub.maxScore})`;
+      document.getElementById('chartTitle').textContent = `${sub.name} — Distribution & Bell Curve (Full Mark: ${sub.maxScore})`;
 
       const binCount = sub.maxScore <= 5 ? 5 : 10;
       const step = sub.maxScore / binCount;
@@ -760,7 +792,7 @@
             x: {
               grid: { color: 'rgba(148, 163, 184, 0.08)' },
               ticks: { color: '#94a3b8' },
-              title: { display: true, text: `Score Bracket (Out of ${sub.maxScore})`, color: '#64748b', font: { size: 11 } }
+              title: { display: true, text: `Score Bracket (Full Mark: ${sub.maxScore})`, color: '#64748b', font: { size: 11 } }
             },
             y: {
               beginAtZero: true,
@@ -796,7 +828,7 @@
               borderRadius: 6
             },
             {
-              label: 'Pass Rate (%)',
+              label: 'Pass Rate (≥50%)',
               data: passRates,
               backgroundColor: 'rgba(16, 185, 129, 0.75)',
               borderColor: '#10b981',
@@ -899,7 +931,11 @@
       const beatPct = ((strictlyLower / st.n) * 100).toFixed(0);
       const diffMean = student.score - st.mean;
       const diffMeanPct = ((diffMean / sub.maxScore) * 100).toFixed(1);
-      const scorePct = ((student.score / sub.maxScore) * 100).toFixed(1);
+
+      // Percentage & Letter Grade strictly against Full Mark (sub.maxScore)
+      const numericPct = (student.score / sub.maxScore) * 100;
+      const scorePct = numericPct.toFixed(1);
+      const rubric = getRubricGrade(numericPct);
 
       let quartileLabel = 'Middle 50% (Q1–Q3)';
       if (student.score >= st.q3) quartileLabel = 'Top 25% (Above Q3)';
@@ -907,7 +943,15 @@
 
       document.getElementById('stSubjectBadge').textContent = sub.name;
       document.getElementById('stScore').textContent = `${fmtNum(student.score)} / ${sub.maxScore}`;
-      document.getElementById('stPercentage').textContent = `${scorePct}%`;
+      const letterBadge = document.getElementById('stLetterBadge');
+      letterBadge.textContent = rubric.grade;
+      letterBadge.className = `text-xs font-extrabold px-2 py-0.5 rounded border ${
+        rubric.grade === 'F'
+          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+          : 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
+      }`;
+      document.getElementById('stPercentage').textContent = `${scorePct}% • ${rubric.points} GPA pts`;
+
       document.getElementById('stTopPercent').textContent = `Top ${topPercent}%`;
       document.getElementById('stBeatPct').textContent = `Higher than ${beatPct}% of cohort`;
       document.getElementById('stRank').textContent = `#${rank} of ${st.n}`;
@@ -920,16 +964,17 @@
       document.getElementById('stMeanRef').textContent = `Class Avg: ${st.mean.toFixed(2)} / ${sub.maxScore}`;
 
       const remInput = document.getElementById('remainingMarksInput');
-      if (!remInput.dataset.userEdited) {
-        remInput.value = sub.maxScore < 100 ? 100 - sub.maxScore : 70;
+      if (remInput.dataset.forSubject !== sub.key) {
+        remInput.dataset.forSubject = sub.key;
+        remInput.value = sub.maxScore < 100 ? Math.max(0, 100 - sub.maxScore) : 0;
       }
       updateFinalTargetCalculator(student.score, sub.maxScore);
 
       populateShareModal({
         title: sub.name,
         bigBadge: `Top ${topPercent}%`,
-        subBadge: `${sign}${diffMean.toFixed(1)} vs. Average`,
-        scoreVal: `${fmtNum(student.score)} / ${sub.maxScore} (${scorePct}%)`,
+        subBadge: `${sign}${diffMean.toFixed(1)} vs. Avg`,
+        scoreVal: `${fmtNum(student.score)}/${sub.maxScore} (${rubric.grade})`,
         avgVal: `${st.mean.toFixed(2)} / ${sub.maxScore}`,
         rankVal: `#${rank} of ${st.n}`
       });
@@ -938,31 +983,57 @@
     }
 
     function updateFinalTargetCalculator(currentEarned, currentMax) {
-      const rem = parseFloat(document.getElementById('remainingMarksInput').value) || 70;
+      const rem = Math.max(0, parseFloat(document.getElementById('remainingMarksInput').value) || 0);
       const totalCourseMax = currentMax + rem;
-      const tiers = [
-        { label: 'Pass (50%)', pct: 0.50 },
-        { label: 'Good (65%)', pct: 0.65 },
-        { label: 'Very Good (75%)', pct: 0.75 },
-        { label: 'Excellent (85%)', pct: 0.85 }
-      ];
+      const maxPossibleTotal = currentEarned + rem;
+      const maxPossiblePct = totalCourseMax > 0 ? (maxPossibleTotal / totalCourseMax) * 100 : 0;
+      const ceilingRubric = getRubricGrade(maxPossiblePct);
+
+      // Dynamic reachability banner specifically warning when 'A' (93%) cannot be reached
+      const banner = document.getElementById('finalReachabilityBanner');
+      if (rem === 0) {
+        banner.className = 'text-xs rounded-lg px-3 py-2 border bg-slate-950/80 border-slate-800 text-slate-300';
+        banner.innerHTML = `Final course mark is complete (<strong>${maxPossiblePct.toFixed(1)}%</strong> → Grade <strong>${ceilingRubric.grade}</strong>, ${ceilingRubric.points} pts). Set <em>Final Exam Marks</em> above if this sheet is Year Work (YW) only.`;
+      } else if (maxPossiblePct < 93 - 1e-6) {
+        const neededForA = Math.max(0, totalCourseMax * 0.93 - currentEarned);
+        banner.className = 'text-xs rounded-lg px-3 py-2 border bg-rose-950/60 border-rose-800/70 text-rose-200';
+        banner.innerHTML = `⚠️ <strong>You can't reach an A (93%)</strong> with your current YW (you'd need <strong>${neededForA.toFixed(1)} / ${rem}</strong> on the final). Highest possible course grade: <strong>${ceilingRubric.grade} (${maxPossiblePct.toFixed(1)}%)</strong>.`;
+      } else if (maxPossiblePct < 97 - 1e-6) {
+        const neededForA = Math.max(0, totalCourseMax * 0.93 - currentEarned);
+        banner.className = 'text-xs rounded-lg px-3 py-2 border bg-amber-950/50 border-amber-800/60 text-amber-200';
+        banner.innerHTML = `🎯 <strong>A (93%) is reachable!</strong> You need at least <strong>${neededForA.toFixed(1)} / ${rem}</strong> on the final (<strong>A+ at 97%</strong> is out of reach; max ceiling: <strong>${maxPossiblePct.toFixed(1)}%</strong>).`;
+      } else {
+        const neededForA = Math.max(0, totalCourseMax * 0.93 - currentEarned);
+        const neededForAPlus = Math.max(0, totalCourseMax * 0.97 - currentEarned);
+        banner.className = 'text-xs rounded-lg px-3 py-2 border bg-emerald-950/50 border-emerald-800/60 text-emerald-200';
+        banner.innerHTML = `🔥 <strong>Both A and A+ are within reach!</strong> You need <strong>${neededForA.toFixed(1)} / ${rem}</strong> for an <strong>A</strong> and <strong>${neededForAPlus.toFixed(1)} / ${rem}</strong> for an <strong>A+</strong>.`;
+      }
+
+      // Show all official passing rubric grades from D (60%) up to A+ (97%)
+      const tiers = [...GRADE_RUBRIC].filter(t => t.minPct >= 60).reverse();
 
       document.getElementById('targetGrid').innerHTML = tiers
         .map(t => {
-          const targetTotal = totalCourseMax * t.pct;
+          const targetTotal = totalCourseMax * (t.minPct / 100);
           const needed = targetTotal - currentEarned;
+          const isHighlightA = t.grade === 'A' || t.grade === 'A+';
           let statusHtml = '';
+
           if (needed <= 0) {
             statusHtml = `<span class="text-emerald-400 font-bold">Locked in! (0 needed)</span>`;
           } else if (needed > rem) {
-            statusHtml = `<span class="text-rose-400 font-bold">Needs ${needed.toFixed(1)} / ${rem} (Maxed)</span>`;
+            statusHtml = `<span class="text-rose-400 font-bold">Can't reach ${t.grade}</span> <span class="text-slate-500">(${needed.toFixed(1)}/${rem})</span>`;
           } else {
-            const reqPct = ((needed / rem) * 100).toFixed(0);
+            const reqPct = rem > 0 ? ((needed / rem) * 100).toFixed(0) : 0;
             statusHtml = `<span class="text-white font-bold">${needed.toFixed(1)} / ${rem}</span> <span class="text-slate-400">(${reqPct}%)</span>`;
           }
+
           return `
-            <div class="bg-slate-950/80 border border-slate-800 rounded-lg p-2.5">
-              <p class="text-[11px] text-slate-400">${t.label}</p>
+            <div class="bg-slate-950/80 border ${isHighlightA ? 'border-indigo-500/40' : 'border-slate-800'} rounded-lg p-2.5">
+              <div class="flex items-center justify-between text-[11px] text-slate-400">
+                <span class="font-semibold text-slate-200">${t.grade} (${t.minPct}%)</span>
+                <span>${t.points} pts</span>
+              </div>
               <p class="mt-1">${statusHtml}</p>
             </div>
           `;
@@ -986,6 +1057,7 @@
           const rank = higher + 1;
           const topPct = (rank / sub.stats.n) * 100;
           const pct = (match.score / sub.maxScore) * 100;
+          const rubric = getRubricGrade(pct);
           earnedSum += match.score;
           possibleSum += sub.maxScore;
           studentRows.push({
@@ -993,6 +1065,7 @@
             score: match.score,
             max: sub.maxScore,
             pct,
+            rubric,
             mean: sub.stats.mean,
             rank,
             totalN: sub.stats.n,
@@ -1031,6 +1104,7 @@
       });
 
       const myCumPct = (earnedSum / possibleSum) * 100;
+      const cumRubric = getRubricGrade(myCumPct);
       const higherCohort = cohortTotals.filter(c => c.pct > myCumPct + 1e-6).length;
       const cumRank = higherCohort + 1;
       const cumTopPct = ((cumRank / cohortTotals.length) * 100).toFixed(1);
@@ -1040,13 +1114,13 @@
       const worst = sortedByStanding[sortedByStanding.length - 1];
 
       document.getElementById('cumTotal').textContent = `${fmtNum(earnedSum)} / ${possibleSum}`;
-      document.getElementById('cumPercent').textContent = `${myCumPct.toFixed(1)}% Overall`;
+      document.getElementById('cumPercent').textContent = `${myCumPct.toFixed(1)}% • Grade: ${cumRubric.grade} (${cumRubric.points} pts)`;
       document.getElementById('cumTopPct').textContent = `Top ${cumTopPct}%`;
       document.getElementById('cumRank').textContent = `Rank #${cumRank} of ${cohortTotals.length}`;
       document.getElementById('cumBestSub').textContent = best.name;
-      document.getElementById('cumBestDetail').textContent = `Top ${best.topPct.toFixed(1)}% (${fmtNum(best.score)}/${best.max})`;
+      document.getElementById('cumBestDetail').textContent = `Top ${best.topPct.toFixed(1)}% (${fmtNum(best.score)}/${best.max} • ${best.rubric.grade})`;
       document.getElementById('cumWorstSub').textContent = worst.name;
-      document.getElementById('cumWorstDetail').textContent = `Top ${worst.topPct.toFixed(1)}% (${fmtNum(worst.score)}/${worst.max})`;
+      document.getElementById('cumWorstDetail').textContent = `Top ${worst.topPct.toFixed(1)}% (${fmtNum(worst.score)}/${worst.max} • ${worst.rubric.grade})`;
 
       document.getElementById('cumTableBody').innerHTML = studentRows
         .map(r => {
@@ -1057,7 +1131,10 @@
             <tr class="hover:bg-slate-800/40 transition">
               <td class="py-3 px-4 font-semibold text-white">${r.name}</td>
               <td class="py-3 px-4 text-slate-200 font-medium">${fmtNum(r.score)} / ${r.max}</td>
-              <td class="py-3 px-4 text-slate-300">${r.pct.toFixed(1)}%</td>
+              <td class="py-3 px-4 text-slate-300">
+                ${r.pct.toFixed(1)}%
+                <span class="ml-1.5 text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 border border-slate-700">${r.rubric.grade}</span>
+              </td>
               <td class="py-3 px-4 text-slate-400">${r.mean.toFixed(2)} <span class="font-medium ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">(${sign}${diff.toFixed(2)} / ${sign}${diffPct}%)</span></td>
               <td class="py-3 px-4"><span class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md font-semibold">Top ${r.topPct.toFixed(1)}%</span> <span class="text-slate-500 ml-1">(#${r.rank})</span></td>
             </tr>
@@ -1068,8 +1145,8 @@
       populateShareModal({
         title: `Cumulative Standing (${studentRows.length} Subjects)`,
         bigBadge: `Top ${cumTopPct}%`,
-        subBadge: `Best: ${best.name} (Top ${best.topPct.toFixed(1)}%)`,
-        scoreVal: `${fmtNum(earnedSum)} / ${possibleSum} (${myCumPct.toFixed(1)}%)`,
+        subBadge: `Best: ${best.name} (${best.rubric.grade})`,
+        scoreVal: `${fmtNum(earnedSum)}/${possibleSum} (${cumRubric.grade})`,
         avgVal: `${studentRows.length} Courses`,
         rankVal: `#${cumRank} of ${cohortTotals.length}`
       });
@@ -1106,13 +1183,15 @@
       if (!isNaN(newMax) && newMax > 0 && activeSubjectKey && activeSubjectKey !== '__ALL__') {
         const sub = allSubjectsData.get(activeSubjectKey);
         sub.maxScore = newMax;
+        // Reset remaining marks to match new full mark if < 100
+        const remInput = document.getElementById('remainingMarksInput');
+        remInput.dataset.forSubject = '';
         recomputeSubjectStats(sub);
         renderActiveView();
       }
     });
 
-    document.getElementById('remainingMarksInput').addEventListener('input', e => {
-      e.target.dataset.userEdited = 'true';
+    document.getElementById('remainingMarksInput').addEventListener('input', () => {
       const sub = allSubjectsData.get(activeSubjectKey);
       const queryId = studentIdInput.value.trim();
       if (sub && queryId) {
